@@ -340,7 +340,7 @@ function PlatformModalContent({ platform, origin, onClose, onRegister }) {
       <div
         aria-hidden="true"
         onClick={triggerClose}
-        className="fixed inset-0 bg-graphite-deep/80 backdrop-blur-md"
+        className="fixed inset-0 z-0 bg-graphite-deep/80 backdrop-blur-md"
         style={{
           opacity: backdropVisible ? 1 : 0,
           transition: reducedMotion
@@ -432,24 +432,14 @@ function PlatformModalContent({ platform, origin, onClose, onRegister }) {
                   }
             }
           >
-            <button
-              ref={closeButtonRef}
-              type="button"
-              onClick={triggerClose}
-              className="absolute top-5 right-5 w-10 h-10 rounded-full bg-graphite-surface hover:bg-graphite-border text-canvas-light flex items-center justify-center transition-colors shrink-0"
-              aria-label="Close Modal"
-            >
-              <span className="material-symbols-outlined text-[20px]">close</span>
-            </button>
-
-            <div style={getStaggerStyle(contentVisible, phase, 120)}>
+            <div className="relative z-0" style={getStaggerStyle(contentVisible, phase, 120)}>
               <span className="px-3 py-1 rounded-full bg-primary/30 border border-primary/50 text-electric-glow font-label-caps text-xs uppercase font-semibold">
                 {platform.category}
               </span>
 
               <h3
                 id="platform-modal-title"
-                className="font-headline-xl text-xl sm:text-3xl font-extrabold text-canvas-light mt-3 pr-10"
+                className="font-headline-xl text-xl sm:text-3xl font-extrabold text-canvas-light mt-3 pr-12"
               >
                 {platform.title}
               </h3>
@@ -457,6 +447,19 @@ function PlatformModalContent({ platform, origin, onClose, onRegister }) {
                 {platform.tagline}
               </p>
             </div>
+
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                triggerClose();
+              }}
+              className="absolute top-5 right-5 z-20 w-10 h-10 rounded-full bg-graphite-surface hover:bg-graphite-border text-canvas-light flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+              aria-label="Close Modal"
+            >
+              <span className="material-symbols-outlined text-[20px]">close</span>
+            </button>
           </div>
 
           {/* Content */}
@@ -508,7 +511,7 @@ function PlatformModalContent({ platform, origin, onClose, onRegister }) {
               <button
                 type="button"
                 onClick={triggerClose}
-                className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-surface-container text-on-surface font-medium text-sm hover:bg-surface-container-high transition-colors"
+                className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-surface-container text-on-surface font-medium text-sm hover:bg-surface-container-high transition-colors cursor-pointer"
               >
                 Close
               </button>
@@ -520,7 +523,7 @@ function PlatformModalContent({ platform, origin, onClose, onRegister }) {
                   onClose();
                   if (onRegister) onRegister(platform.title);
                 }}
-                className="w-full sm:w-auto px-8 py-2.5 rounded-xl bg-primary text-on-primary font-bold text-sm hover:bg-primary-container transition-all shadow-md"
+                className="w-full sm:w-auto px-8 py-2.5 rounded-xl bg-primary text-on-primary font-bold text-sm hover:bg-primary-container transition-all shadow-md cursor-pointer"
               >
                 Register for {platform.title} →
               </button>
