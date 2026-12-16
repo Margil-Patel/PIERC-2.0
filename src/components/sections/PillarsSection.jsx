@@ -164,7 +164,7 @@ export default function PillarsSection({ onOpenIncubationModal }) {
             <ParallaxCard
               key={pillar.number || idx}
               index={idx}
-              className="flex flex-col p-5 sm:p-6 rounded-2xl bg-white border border-pink-100 shadow-sm justify-between h-full transition-transform duration-300 hover:scale-105 hover:shadow-lg"
+              className="flex flex-col p-5 sm:p-6 rounded-2xl bg-white border border-pink-100 hover:border-primary/40 shadow-sm justify-between h-full transition-colors duration-300"
             >
               {/* Icon */}
               <div className="w-11 h-11 rounded-xl bg-[#FFF0F3] flex items-center justify-center text-primary mb-2">

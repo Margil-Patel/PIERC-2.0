@@ -113,7 +113,7 @@ export default function FabLabSection({ onOpenBookingModal }) {
                   setSelectedBay(idx);
                   onOpenBookingModal(bay.name);
                 }}
-                className="group relative p-5 rounded-3xl bg-slate-900/90 border border-slate-800 hover:border-electric-glow hover:bg-slate-800/90 hover:shadow-2xl hover:shadow-electric-glow/20 hover:ring-1 hover:ring-electric-glow/40 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between cursor-pointer space-y-4 overflow-hidden"
+                className="group relative p-5 rounded-3xl bg-slate-900/90 border border-slate-800 hover:border-electric-glow hover:bg-slate-800/90 hover:shadow-2xl hover:shadow-electric-glow/20 hover:ring-1 hover:ring-electric-glow/40 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between cursor-pointer gap-4 overflow-hidden"
               >
                 {/* Whole-Card Ambient Glow Overlay */}
                 <div className="absolute inset-0 bg-gradient-to-br from-electric-glow/[0.07] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-3xl" />
