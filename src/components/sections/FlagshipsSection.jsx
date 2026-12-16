@@ -11,6 +11,26 @@ export default function FlagshipsSection({ onSelectPlatform }) {
     ? flagshipPlatforms
     : flagshipPlatforms.filter(p => p.category === selectedCategory);
 
+  const handleCardSelect = (item, cardEl) => {
+    if (!onSelectPlatform) return;
+    if (cardEl) {
+      const rect = cardEl.getBoundingClientRect();
+      const computed = window.getComputedStyle(cardEl);
+      onSelectPlatform(item, {
+        id: item.id,
+        rect: {
+          left: rect.left,
+          top: rect.top,
+          width: rect.width,
+          height: rect.height,
+        },
+        borderRadius: computed.borderRadius || '24px',
+      });
+      return;
+    }
+    onSelectPlatform(item, null);
+  };
+
   return (
     <section id="flagship-platforms" className="w-full bg-surface py-12 lg:py-18 border-b border-hairline-light select-none overflow-hidden">
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -58,8 +78,9 @@ export default function FlagshipsSection({ onSelectPlatform }) {
             <ParallaxCard
               key={item.id}
               index={idx}
-              onClick={() => onSelectPlatform(item)}
-              className="p-5 sm:p-6 rounded-2xl bg-surface-card border border-hairline-light shadow-2xs hover:border-primary/40 space-y-4 flex flex-col justify-between group cursor-pointer"
+              data-flagship-card={item.id}
+              onClick={(e) => handleCardSelect(item, e.currentTarget)}
+              className="p-5 sm:p-6 rounded-2xl bg-surface-card border border-hairline-light shadow-2xs hover:border-primary/40 transition-colors duration-300 space-y-4 flex flex-col justify-between group cursor-pointer"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
@@ -98,7 +119,8 @@ export default function FlagshipsSection({ onSelectPlatform }) {
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    onSelectPlatform(item);
+                    const cardEl = e.currentTarget.closest('[data-flagship-card]');
+                    handleCardSelect(item, cardEl);
                   }}
                   className="w-full py-2 px-3.5 rounded-xl bg-surface-container group-hover:bg-primary text-primary group-hover:text-on-primary text-xs font-semibold font-label-caps uppercase tracking-wider transition-all duration-300 flex items-center justify-between shadow-xs group-hover:shadow-md group-hover:shadow-primary/20 active:scale-95"
                 >
