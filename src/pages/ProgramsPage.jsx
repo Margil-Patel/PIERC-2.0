@@ -18,7 +18,7 @@ export default function ProgramsPage({ onOpenIncubationModal, onOpenMentorModal 
             Flagship Accelerators &amp; <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-600 via-pink-600 to-rose-700">Funding Suites</span>
           </h1>
           <p className="text-lg sm:text-xl text-slate-700 max-w-3xl leading-relaxed">
-            From early-stage seed grants (₹10L - ₹25L) to BIRAC Bio-Incubation, Startup Nivesh 3.0, and international market access, discover tailored incubation tracks built for every phase of growth.
+            From SSIP 2.0 PoC grants (up to ₹2.5L) and Startup Gujarat (up to ₹30L) to SISFS (up to ₹70L), Startup Nivesh 3.0, and HealthTech clinical trials—discover structured incubation tracks for every phase of growth.
           </p>
 
           <div className="pt-4 flex flex-wrap gap-4">
@@ -55,7 +55,7 @@ export default function ProgramsPage({ onOpenIncubationModal, onOpenMentorModal 
               </div>
               <h3 className="text-xl font-bold text-slate-900">Capital &amp; Grants</h3>
               <p className="text-slate-600 text-sm leading-relaxed">
-                Direct access to SSIP 2.0 grants, NIDHI-PRAYAS seed funding up to ₹10 Lakhs, and investor pitch sessions with national VCs.
+                Access SSIP 2.0 grants (up to ₹2.5L PoC &amp; ₹75K–₹1.5L IPR), Startup Gujarat (up to ₹30L), and SISFS funding up to ₹70 Lakhs.
               </p>
             </ParallaxCard>
 

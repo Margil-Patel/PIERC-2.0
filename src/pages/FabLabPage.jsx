@@ -2,9 +2,11 @@ import React from 'react';
 import FabLabSection from '../components/sections/FabLabSection';
 import CtaSection from '../components/sections/CtaSection';
 import ParallaxCard from '../components/common/ParallaxCard';
-import { fabLabInventory } from '../data/ecosystemData';
+import { useSiteData } from '../context/SiteDataContext';
 
 export default function FabLabPage({ onOpenBookingModal, onOpenIncubationModal, onOpenMentorModal }) {
+  const { siteData } = useSiteData();
+  const fabLabInventory = siteData.fabLabInventory || [];
   return (
     <div className="w-full bg-white flex flex-col">
       {/* Hero Banner for FabLab */}

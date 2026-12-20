@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
-import { fabLabBays } from '../../data/ecosystemData';
+import { useSiteData } from '../../context/SiteDataContext';
 import ParallaxCard from '../common/ParallaxCard';
 
 export default function FabLabSection({ onOpenBookingModal }) {
+  const { siteData } = useSiteData();
+  const fabLabBays = siteData.fabLabBays || [];
   const [selectedBay, setSelectedBay] = useState(0);
 
   return (
     <section id="fablab-infrastructure" className="w-full bg-graphite-deep text-canvas-light py-20 lg:py-28 border-b border-graphite-border">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          
+
           {/* Left Narrative Column */}
           <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
             <div className="reveal-eyebrow inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-graphite-surface border border-graphite-border text-electric-glow">

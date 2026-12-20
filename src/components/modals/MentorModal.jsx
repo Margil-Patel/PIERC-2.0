@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { useSiteData } from '../../context/SiteDataContext';
 
 export default function MentorModal({ isOpen, onClose }) {
+  const { submitApplication } = useSiteData();
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -20,8 +22,22 @@ export default function MentorModal({ isOpen, onClose }) {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    await submitApplication({
+      trackingId: `MNT-2026-${Math.floor(100000 + Math.random() * 900000)}`,
+      applicationType: 'Mentor / Investor',
+      candidateName: formData.name,
+      startupOrTopic: formData.expertise,
+      programOrTrack: formData.role,
+      sector: formData.expertise,
+      stage: formData.experienceYears,
+      fundingNeeded: formData.investmentInterest,
+      email: formData.email,
+      phone: formData.phone,
+      deckOrLinkedin: formData.linkedin,
+      pitchOrNotes: `${formData.role} • ${formData.expertise} (${formData.experienceYears})`,
+    });
     setSubmitted(true);
   };
 

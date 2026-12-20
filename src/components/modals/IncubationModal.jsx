@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
+import { useSiteData } from '../../context/SiteDataContext';
 
 export default function IncubationModal({ isOpen, onClose, initialProgram = 'nivesh' }) {
+  const { submitApplication } = useSiteData();
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
+  const [trackingId, setTrackingId] = useState('');
   const [formData, setFormData] = useState({
     program: initialProgram || 'nivesh',
     startupName: '',
@@ -23,8 +26,24 @@ export default function IncubationModal({ isOpen, onClose, initialProgram = 'niv
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    const randomId = `PIERC-2026-${Math.floor(100000 + Math.random() * 900000)}`;
+    const saved = await submitApplication({
+      trackingId: randomId,
+      applicationType: 'Incubation / Cohort',
+      candidateName: formData.founderName,
+      startupOrTopic: formData.startupName,
+      programOrTrack: formData.program,
+      sector: formData.sector,
+      stage: formData.stage,
+      fundingNeeded: formData.fundingNeeded,
+      hasPatent: formData.hasPatent,
+      email: formData.email,
+      phone: formData.phone,
+      pitchOrNotes: formData.pitchSummary,
+    });
+    setTrackingId(saved?.trackingId || randomId);
     setSubmitted(true);
   };
 
@@ -74,7 +93,7 @@ export default function IncubationModal({ isOpen, onClose, initialProgram = 'niv
                 Thank you, <strong>{formData.founderName || 'Founder'}</strong>. Your application for <strong>{formData.startupName || 'your venture'}</strong> under the <strong>{formData.program.toUpperCase()}</strong> track has been logged. Our Incubation Committee will review your application and reach out within 48 hours.
               </p>
               <div className="p-4 rounded-2xl bg-surface-container-low border border-hairline-light max-w-md mx-auto font-label-code text-xs text-on-surface-variant text-left">
-                <p><strong>Tracking ID:</strong> PIERC-2026-{Math.floor(100000 + Math.random() * 900000)}</p>
+                <p><strong>Tracking ID:</strong> {trackingId}</p>
                 <p><strong>Sector:</strong> {formData.sector}</p>
                 <p><strong>Funding Requirement:</strong> {formData.fundingNeeded}</p>
               </div>

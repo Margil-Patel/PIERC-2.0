@@ -1,8 +1,10 @@
 import React from 'react';
 import { Spatial3DContainer } from '../components/spatial/Spatial3DContainer';
 import { SpatialScene } from '../components/spatial/SpatialScene';
+import AboutSection from '../components/sections/AboutSection';
 import PillarsSection from '../components/sections/PillarsSection';
 import JourneySection from '../components/sections/JourneySection';
+import StartupsShowcaseSection from '../components/sections/StartupsShowcaseSection';
 import MetricsRibbon from '../components/sections/MetricsRibbon';
 import LeadershipSection from '../components/sections/LeadershipSection';
 import CtaSection from '../components/sections/CtaSection';
@@ -29,28 +31,38 @@ export default function AboutPage({ onOpenIncubationModal, onOpenMentorModal }) 
         </section>
       </SpatialScene>
 
+      {/* About PIERC (Ideation - Innovation - Incubation, Vision & Mission) */}
+      <SpatialScene id="about-overview" index={1}>
+        <AboutSection />
+      </SpatialScene>
+
       {/* Metrics Ribbon */}
-      <SpatialScene id="about-metrics" index={1}>
+      <SpatialScene id="about-metrics" index={2}>
         <MetricsRibbon />
       </SpatialScene>
 
       {/* Ecosystem Pillars */}
-      <SpatialScene id="about-pillars" index={2}>
+      <SpatialScene id="about-pillars" index={3}>
         <PillarsSection onOpenIncubationModal={onOpenIncubationModal} />
       </SpatialScene>
 
       {/* Incubation Spaceship Journey */}
-      <SpatialScene id="about-journey" index={3}>
+      <SpatialScene id="about-journey" index={4}>
         <JourneySection onOpenIncubationModal={onOpenIncubationModal} />
       </SpatialScene>
 
       {/* Leadership Overview */}
-      <SpatialScene id="about-leadership" index={4}>
+      <SpatialScene id="about-leadership" index={5}>
         <LeadershipSection onOpenMentorModal={onOpenMentorModal} />
       </SpatialScene>
 
+      {/* Portfolio Startups */}
+      <SpatialScene id="about-startups" index={5.5}>
+        <StartupsShowcaseSection />
+      </SpatialScene>
+
       {/* CTA Section */}
-      <SpatialScene id="about-cta" index={5}>
+      <SpatialScene id="about-cta" index={6}>
         <CtaSection
           onOpenIncubationModal={onOpenIncubationModal}
           onOpenMentorModal={onOpenMentorModal}

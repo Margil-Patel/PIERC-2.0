@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { regionalStudios } from '../../data/ecosystemData';
+import { useSiteData } from '../../context/SiteDataContext';
 import ParallaxCard from '../common/ParallaxCard';
 
 export default function RegionalStudiosSection({ onOpenIncubationModal }) {
+  const { siteData } = useSiteData();
+  const regionalStudios = siteData.regionalStudios || [];
   const [activeStudio, setActiveStudio] = useState(0);
 
   return (

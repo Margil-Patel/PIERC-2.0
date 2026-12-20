@@ -6,7 +6,7 @@
       "name": "Dr. Devanshu J Patel",
       "role": "President",
       "bio": "Dr. Devanshu Patel, a dynamic visionary President of Parul University, whose unflinching commitment towards education has made an impact not only in Gujarat but in all the diversified States of India, and going beyond national borders.",
-      "image": "https://firebasestorage.googleapis.com/v0/b/edc-pierc.appspot.com/o/Governors%2F549153Dr%20Devanshu.jpg?alt=media&token=047e0cde-8d5f-4479-b4a2-02edd875c938",
+      "image": "/images/governors/devanshu-patel.jpg",
       "initials": "DJ"
     },
     {
@@ -14,7 +14,7 @@
       "name": "Dr. Parul Patel",
       "role": "Vice President (Student Affairs & General Administration) and Chair Admissions Committee, Parul University",
       "bio": "Dr. Parul Patel is a resilient administrator, Managing trustee and Vice President of Parul University whose tenderheartedness has allowed her to maintain close relations with the students while guiding them through their academic journey.",
-      "image": "https://firebasestorage.googleapis.com/v0/b/edc-pierc.appspot.com/o/Governors%2F768240parul%20patel.jpg?alt=media&token=6c974407-7cde-44a4-9fc6-9249902c180d",
+      "image": "/images/governors/parul-patel.jpg",
       "initials": "PP"
     },
     {
@@ -22,7 +22,7 @@
       "name": "Dr. Geetika Patel",
       "role": "Vice President - Quality Research & Health Sciences at Parul University Medical Director, Parul University",
       "bio": "Dr Geetika Madan Patel is a proficient doctor and administrator having pursued her MBBS and MD in Community Medicine with Gold Medal from the illustrious Maharaja Sayajirao University of Baroda. Currently she is the Member of Board of Governance and Medical Director of Parul University.",
-      "image": "https://firebasestorage.googleapis.com/v0/b/edc-pierc.appspot.com/o/Governors%2FDr%20Geetika%20Patel%20Parul%20University.jpg?alt=media&token=43894d91-2c90-4336-94b8-fe9613699f35",
+      "image": "/images/governors/geetika-patel.jpg",
       "initials": "GP"
     },
     {
@@ -30,16 +30,24 @@
       "name": "Dr. Komal Patel",
       "role": "Vice President (Medical & Paramedical Health Sciences) & Medical Director, Parul University",
       "bio": "Dr.Komal Patel serves as Member of the Governing Body in the University’s Medical Director. She oversees smooth functioning of the University’s Ayurveda Hospita along with the Department of Obstetrics and Gynaecology in Parul Sevashram Hospital. She is actively involved developing surgical departments within the Hospital.",
-      "image": "https://firebasestorage.googleapis.com/v0/b/edc-pierc.appspot.com/o/Governors%2FKomal%20Patel.jpg?alt=media&token=e93361c4-9593-4bdd-b360-f72d0282d281",
+      "image": "/images/governors/komal-patel.jpg",
       "initials": "KP"
     },
     {
       "id": "5",
-      "name": "Dr. Amit Ganatra",
+      "name": "Prof. (Dr.) K. N. Madhusoodanan",
       "role": "Provost",
-      "bio": "I am truly honoured to be a part of PU and I believe that we will be able to go a long in achieving greater heights for the University across all spheres and as long as we work together, we will surely develop the future careers of our students and the many youths across the nation”, shared Dr. Ganatra.",
-      "image": "https://firebasestorage.googleapis.com/v0/b/edc-pierc.appspot.com/o/Governors%2FAmit%20Ganatra%20.png?alt=media&token=f6b94688-24ac-4c70-b126-c0f214815e24",
-      "initials": "AG"
+      "bio": "With more than three decades of experience in the field of higher education, Prof. (Dr.) K. N. Madhusoodanan is a reputed scholar, researcher, and educationalist. Now he sits as the Provost of Parul University, guiding with the same vision, integrity, and commitment to advancement and growth of students that has previously been the blueprint of his leadership journey.",
+      "image": "/images/governors/kn-madhusoodanan.webp",
+      "initials": "KM"
+    },
+    {
+      "id": "6",
+      "name": "Dr. Kunjal Sinha",
+      "role": "Pro Vice Chancellor",
+      "bio": "With over 22 years of experience in academic leadership, quality assurance, and institution development, Dr. Kunjal Sinha has driven transformative initiatives in higher education through a rigorous combination of regulatory expertise and innovative program delivery.",
+      "image": "/images/governors/kunjal-sinha.webp",
+      "initials": "KS"
     },
     {
       "id": "8",
@@ -98,7 +106,7 @@
     },
     {
       "id": "10",
-      "name": "Pancham Baria",
+      "name": "Pancham Baraiya",
       "role": "Centre Head, Surat Startup Studio",
       "image": "https://firebasestorage.googleapis.com/v0/b/edc-pierc.appspot.com/o/PANCHAM%20BARIA.JPG?alt=media&token=22b4a2e7-1d1c-46a9-9af6-ed0ffa60e6fb",
       "linkedIn": "https://linkedin.com/in/mr-pancham-baraiya-a8218a114/",
@@ -142,24 +150,6 @@
       "initials": "TT"
     },
     {
-      "id": "16",
-      "name": "Himanshu Das",
-      "role": "Fablab Engineer",
-      "image": "https://firebasestorage.googleapis.com/v0/b/edc-pierc.appspot.com/o/himansu_das.jpg?alt=media&token=d4eb14b4-d69d-4ee8-ac72-96e1dc5b998b",
-      "linkedIn": "https://www.linkedin.com/in/himansusekhardas/",
-      "facebook": "",
-      "initials": "HD"
-    },
-    {
-      "id": "16",
-      "name": "Paritosh Sharma",
-      "role": "Assistant Manager",
-      "image": "https://i.ibb.co/hx4hmyzt/paritosh.jpg",
-      "linkedIn": "https://www.linkedin.com/in/paritosh-sharma-63722833b",
-      "facebook": "https://www.facebook.com/share/18HkYA3Z6y/",
-      "initials": "PS"
-    },
-    {
       "id": "17",
       "name": "Shlok Solanki",
       "role": "Assistant Social Media Manager",
@@ -176,6 +166,15 @@
       "linkedIn": "https://www.linkedin.com/in/soor-solanki-769bb2265?utm_source=share_via&utm_content=profile&utm_medium=member_ios",
       "facebook": "",
       "initials": "SS"
+    },
+    {
+      "id": "19",
+      "name": "Divyansh Thakur",
+      "role": "Fablab Engineer",
+      "image": "https://firebasestorage.googleapis.com/v0/b/edc-pierc.appspot.com/o/home_gallery%2FIMG_3092.PNG?alt=media&token=1f1610a6-3556-436b-a953-68d6a5756da1",
+      "linkedIn": "https://www.linkedin.com/in/divyansh-thakur-6237b32b1",
+      "facebook": "",
+      "initials": "DT"
     }
   ],
   "inventory": [
@@ -183,7 +182,7 @@
       "key": "pcb",
       "title": "SMD PCB Prototyping & Reflow Suite",
       "category": "Electronics & Embedded",
-      "image": "https://api.ignitehost.in/api/v-1/view/a6319350-b6cf-11ee-b929-f5a9fff8a41a/file_20240119193005_25d3c307-b701-11ee-b929-f5a9fff8a41a.jpg"
+      "image": "/images/fablab/micro-electronics-workstation.jpg"
     },
     {
       "key": "vaccumforming",
@@ -195,7 +194,7 @@
       "key": "handtools",
       "title": "Industrial Calibrated Hand Tools Suite",
       "category": "Tooling & Prototyping",
-      "image": "https://api.ignitehost.in/api/v-1/view/a6319350-b6cf-11ee-b929-f5a9fff8a41a/file_20240119193005_25d3c305-b701-11ee-b929-f5a9fff8a41a.jpg"
+      "image": "/images/fablab/hand-tools.jpg"
     },
     {
       "key": "lasercutter",
@@ -207,13 +206,13 @@
       "key": "router",
       "title": "5-Axis Heavy-Duty CNC Router & Mill",
       "category": "CNC Machining",
-      "image": "https://api.ignitehost.in/api/v-1/view/a6319350-b6cf-11ee-b929-f5a9fff8a41a/file_20240119193005_25d3c309-b701-11ee-b929-f5a9fff8a41a.jpg"
+      "image": "/images/fablab/cnc-router.jpg"
     },
     {
       "key": "replicator",
       "title": "MakerBot Replicator Industrial FDM",
       "category": "Additive Manufacturing",
-      "image": "https://api.ignitehost.in/api/v-1/view/a6319350-b6cf-11ee-b929-f5a9fff8a41a/file_20240119193005_25d3c308-b701-11ee-b929-f5a9fff8a41a.jpg"
+      "image": "/images/fablab/fdm-printer.jpg"
     },
     {
       "key": "Vinyl",
@@ -231,25 +230,25 @@
       "key": "esdWorkstation",
       "title": "ESD-Safe Electronics Assembly Workstation",
       "category": "Electronics & Embedded",
-      "image": "https://api.ignitehost.in/api/v-1/view/a6319350-b6cf-11ee-b929-f5a9fff8a41a/file_20240119193005_25d3c304-b701-11ee-b929-f5a9fff8a41a.png"
+      "image": "/images/fablab/esd-workstation.jpg"
     },
     {
       "key": "sla",
       "title": "Formlabs SLA Precision Resin 3D Farm",
       "category": "Additive Manufacturing",
-      "image": "https://api.ignitehost.in/api/v-1/view/a6319350-b6cf-11ee-b929-f5a9fff8a41a/file_20240119193005_25d3c30b-b701-11ee-b929-f5a9fff8a41a.jpg"
+      "image": "/images/fablab/3d-fabrication-suite.jpg"
     },
     {
       "key": "powertools",
       "title": "High-Torque Workshop Power Tools",
       "category": "Tooling & Prototyping",
-      "image": "https://api.ignitehost.in/api/v-1/view/a6319350-b6cf-11ee-b929-f5a9fff8a41a/file_20240119193005_25d3c308-b701-11ee-b929-f5a9fff8a41a.jpg"
+      "image": "/images/fablab/power-tools.jpg"
     },
     {
       "key": "workbench",
       "title": "Heavy-Duty Hardware Fabrication Workbench",
       "category": "Mechanical & Assembly",
-      "image": "https://api.ignitehost.in/api/v-1/view/a6319350-b6cf-11ee-b929-f5a9fff8a41a/file_20240119193005_25d3c30e-b701-11ee-b929-f5a9fff8a41a.jpg"
+      "image": "/images/fablab/fabrication-workbench.jpg"
     }
   ],
   "gallery": [

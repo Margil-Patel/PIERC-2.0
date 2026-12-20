@@ -68,6 +68,10 @@ export default function Header({ onOpenIncubationModal }) {
             APPLY NOW →
           </button>
           <span className="top-divider" />
+          <Link to="/admin" className="top-link">
+            ADMIN PORTAL
+          </Link>
+          <span className="top-divider" />
           <span className="hidden sm:inline">Parul University Tech Transfer</span>
         </div>
       </div>
@@ -124,6 +128,15 @@ export default function Header({ onOpenIncubationModal }) {
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
           </button>
+
+          <Link
+            to="/admin"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:border-rose-300 hover:bg-rose-50 text-slate-700 hover:text-rose-600 text-xs font-semibold transition-all shrink-0"
+            title="Switch to Admin CMS"
+          >
+            <span className="material-symbols-outlined text-[16px]">admin_panel_settings</span>
+            <span className="hidden sm:inline">Admin</span>
+          </Link>
 
           <Link
             to="/programs"
@@ -246,6 +259,15 @@ export default function Header({ onOpenIncubationModal }) {
                 </svg>
                 <span>Explore All 6 Cohort Programs</span>
               </button>
+
+              <Link
+                to="/admin"
+                onClick={() => setMobileOpen(false)}
+                className="w-full py-3 px-6 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-300 hover:text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
+              >
+                <span className="material-symbols-outlined text-[16px]">admin_panel_settings</span>
+                <span>Switch to Admin Portal</span>
+              </Link>
 
               {/* Emergency & Helpline strip */}
               <div className="pt-2 flex items-center justify-between text-[11px] text-slate-400">

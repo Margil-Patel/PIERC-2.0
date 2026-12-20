@@ -6,10 +6,12 @@ import HeroSection from '../components/sections/HeroSection';
 import MetricsRibbon from '../components/sections/MetricsRibbon';
 import JourneySection from '../components/sections/JourneySection';
 import MomentsPhotoReel from '../components/sections/MomentsPhotoReel';
+import AboutSection from '../components/sections/AboutSection';
 import PillarsSection from '../components/sections/PillarsSection';
 import ProgramsSection from '../components/sections/ProgramsSection';
 import FabLabSection from '../components/sections/FabLabSection';
 import FlagshipsSection from '../components/sections/FlagshipsSection';
+import StartupsShowcaseSection from '../components/sections/StartupsShowcaseSection';
 import RegionalStudiosSection from '../components/sections/RegionalStudiosSection';
 import LeadershipSection from '../components/sections/LeadershipSection';
 import LinkedInSection from '../components/sections/LinkedInSection';
@@ -43,6 +45,11 @@ export default function HomePage({
         <JourneySection onOpenIncubationModal={onOpenIncubationModal} />
       </SpatialScene>
 
+      {/* 3.5 About PIERC (from pierc.org) */}
+      <SpatialScene id="scene-about" index={3.5}>
+        <AboutSection />
+      </SpatialScene>
+
       {/* 4. Ecosystem Pillars */}
       <SpatialScene id="scene-pillars" index={4}>
         <PillarsSection onOpenIncubationModal={onOpenIncubationModal} />
@@ -61,6 +68,11 @@ export default function HomePage({
       {/* 7. Flagship Initiatives & Regional Platforms */}
       <SpatialScene id="scene-flagships" index={7}>
         <FlagshipsSection onSelectPlatform={onOpenPlatformModal} />
+      </SpatialScene>
+
+      {/* 7.5 Incubated Startups Showcase */}
+      <SpatialScene id="scene-startups" index={7.5}>
+        <StartupsShowcaseSection />
       </SpatialScene>
 
       {/* 8. Distributed Multi-City Regional Studios */}

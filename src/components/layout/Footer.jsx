@@ -25,11 +25,11 @@ export default function Footer({ onOpenIncubationModal, onOpenMentorModal }) {
           <div className="lg:col-span-4 flex flex-col justify-between space-y-6">
             <div className="space-y-4">
               <Link to="/" className="flex items-center gap-3 group">
-                <div className="w-10 h-10 rounded-xl bg-surface-container-lowest flex items-center justify-center p-1.5 shadow-sm group-hover:scale-105 transition-transform">
+                <div className="w-10 h-10 rounded-xl bg-white overflow-hidden flex items-center justify-center p-0.5 shadow-sm group-hover:scale-105 transition-transform">
                   <img
                     alt="PIERC Official Brand Mark"
-                    className="h-7 w-auto object-contain"
-                    src="https://lh3.googleusercontent.com/aida/AEtjO1UbvtsGiSYqRYgryRgeI3-qIBfqxqSA2VQCauLRbtoKc2aZdFtjJbMq8Rb9Sn-4dlWB8kn_iACGfUPukOQpyEoVCBuJK0y_B5rLKlDHjdDlZ0hafmM5A-vFXiBTK-40HHWDk1xqaiC1w0CW-XKOIuxylkaWxcTpAY8ZMzLiv6Jj8xbvZip5F8xFf8uFeUh5n7wqPtlOCfzeMLR_N4MyYXyKBD_PEc_axvdewfE-WnqjOInRBRMKeCNTBfI"
+                    className="w-full h-full object-cover rounded-lg"
+                    src="/images/pierc-logo.jpg"
                   />
                 </div>
                 <div className="flex flex-col">
@@ -184,6 +184,8 @@ export default function Footer({ onOpenIncubationModal, onOpenMentorModal }) {
             <Link to="/leadership" className="hover:text-canvas-light transition-colors">Board of Governors</Link>
             <span className="hidden md:inline">•</span>
             <Link to="/about" className="hover:text-canvas-light transition-colors">Startup Policy &amp; Guidelines</Link>
+            <span className="hidden md:inline">•</span>
+            <Link to="/admin" className="hover:text-canvas-light transition-colors">Admin Login</Link>
             <span className="hidden md:inline">•</span>
             <span className="text-outline">Section 8 Reg. No: U80903GJ2015NPL084478</span>
           </div>

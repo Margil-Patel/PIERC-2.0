@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import './App.css';
+import { SiteDataProvider } from './context/SiteDataContext';
 import { useScrollReveal } from './hooks/useScrollReveal';
 import ScrollToTop from './components/common/ScrollToTop';
 import Header from './components/layout/Header';
@@ -15,6 +16,7 @@ import FlagshipsPage from './pages/FlagshipsPage';
 import StudiosPage from './pages/StudiosPage';
 import LeadershipPage from './pages/LeadershipPage';
 import ApplyIncubationPage from './pages/ApplyIncubationPage';
+import AdminPage from './pages/AdminPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 // Modals
@@ -135,6 +137,10 @@ function AppContent() {
             path="/apply-incubation"
             element={<ApplyIncubationPage />}
           />
+          <Route
+            path="/admin"
+            element={<AdminPage />}
+          />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
@@ -169,9 +175,11 @@ function AppContent() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <ScrollToTop />
-      <AppContent />
-    </BrowserRouter>
+    <SiteDataProvider>
+      <BrowserRouter>
+        <ScrollToTop />
+        <AppContent />
+      </BrowserRouter>
+    </SiteDataProvider>
   );
 }

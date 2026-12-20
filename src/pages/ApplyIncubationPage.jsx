@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
+import { useSiteData } from '../context/SiteDataContext';
 import ParallaxCard from '../components/common/ParallaxCard';
 
 export default function ApplyIncubationPage() {
+  const { siteData, submitApplication } = useSiteData();
   const [searchParams] = useSearchParams();
   const initialProgram = searchParams.get('program') || 'nivesh';
 
@@ -15,7 +17,7 @@ export default function ApplyIncubationPage() {
     startupName: '',
     sector: 'DeepTech & AI',
     stage: 'Working Prototype / MVP',
-    fundingNeeded: '₹5L - ₹25L (SSIP / SISFS)',
+    fundingNeeded: 'Up to ₹2.5L (SSIP 2.0 PoC Grant)',
     hasPatent: 'Filed / Under Process',
     founderName: '',
     email: '',
@@ -31,10 +33,27 @@ export default function ApplyIncubationPage() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const randomId = `PIERC-2026-${Math.floor(100000 + Math.random() * 900000)}`;
-    setTrackingId(randomId);
+    const matchedProg = (siteData.flagshipPrograms || []).find((p) => p.id === formData.program);
+    const saved = await submitApplication({
+      trackingId: randomId,
+      applicationType: 'Incubation / Cohort',
+      candidateName: formData.founderName,
+      startupOrTopic: formData.startupName,
+      programOrTrack: matchedProg ? matchedProg.title : formData.program,
+      sector: formData.sector,
+      stage: formData.stage,
+      fundingNeeded: formData.fundingNeeded,
+      hasPatent: formData.hasPatent,
+      affiliation: formData.affiliation,
+      email: formData.email,
+      phone: formData.phone,
+      pitchOrNotes: formData.pitchSummary,
+      deckOrLinkedin: formData.deckLink,
+    });
+    setTrackingId(saved?.trackingId || randomId);
     setSubmitted(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -58,7 +77,7 @@ export default function ApplyIncubationPage() {
           </h1>
 
           <p className="text-base sm:text-lg text-slate-700 max-w-3xl leading-relaxed">
-            Transform your innovation into a venture-scaled startup. Benefit from 0% equity dilution, seed grants up to ₹25 Lakhs, 24/7 MIT FabLab prototyping access, and 150+ global mentors.
+            Transform your innovation into a venture-scaled startup. Open to Parul University students and external founders across PAN India—access SSIP 2.0 (up to ₹2.5L), Startup Gujarat (up to ₹30L), SISFS (up to ₹70L), free IPR filing, and 24/7 FabLab prototyping.
           </p>
 
           <div className="pt-2 flex flex-wrap items-center gap-4 text-xs font-medium text-slate-700">
@@ -194,12 +213,13 @@ export default function ApplyIncubationPage() {
                         onChange={handleChange}
                         className="w-full py-3.5 px-3 pr-8 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs sm:text-sm font-medium truncate focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white transition-all"
                       >
-                        <option value="nivesh">Startup Nivesh 3.0 (Seed Capital &amp; VC Syndication)</option>
-                        <option value="healthtech">HealthTech Accelerator (Clinical Trial Sandbox &amp; BioNEST)</option>
-                        <option value="growthpad">Growthpad Accelerator (Post-Revenue Scaling &amp; Debt)</option>
+                        {(siteData.flagshipPrograms || []).map((prog) => (
+                          <option key={prog.id} value={prog.id}>
+                            {prog.title}{prog.subtitle ? ` (${prog.subtitle})` : ''}
+                          </option>
+                        ))}
                         <option value="pre-incubation">Pre-Incubation Track (Idea Validation &amp; PoC Grant)</option>
                         <option value="fablab">FabLab Hardware Resident (24/7 Prototype Lab Access)</option>
-                        <option value="bootcamp">7-Day Startup Bootcamp Sprint</option>
                       </select>
                     </div>
 
@@ -271,10 +291,10 @@ export default function ApplyIncubationPage() {
                           onChange={handleChange}
                           className="w-full py-3 px-3 pr-8 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs sm:text-sm truncate focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white transition-all"
                         >
-                          <option value="Under ₹5L (Grant)">Under ₹5L (Student PoC Grant)</option>
-                          <option value="₹5L - ₹25L (SSIP / SISFS)">₹5L - ₹25L (SSIP 2.0 / SISFS Seed Grant)</option>
-                          <option value="₹25L - ₹1Cr (Angel Round)">₹25L - ₹1Cr (Angel Investor Round)</option>
-                          <option value="₹1Cr - ₹5Cr (Institutional VC)">₹1Cr - ₹5Cr (Institutional VC Series A)</option>
+                          <option value="Up to ₹2.5L (SSIP 2.0 PoC Grant)">Up to ₹2.5L (SSIP 2.0 PoC Grant)</option>
+                          <option value="₹2.5L - ₹30L (Startup Gujarat Grant)">₹2.5L - ₹30L (Startup Gujarat Equity-Free)</option>
+                          <option value="₹20L - ₹70L (SISFS Grant + Debt)">₹20L - ₹70L (SISFS ₹20L Grant + ₹50L Debt)</option>
+                          <option value="₹1Cr - ₹5Cr (Growth Fund / VC)">₹1Cr - ₹5Cr (Startup Nivesh / Institutional VC)</option>
                         </select>
                       </div>
                     </div>
@@ -456,7 +476,11 @@ export default function ApplyIncubationPage() {
               <ul className="space-y-3 text-xs text-slate-600 leading-relaxed">
                 <li className="flex items-start gap-2.5">
                   <span className="text-rose-600 font-bold text-sm shrink-0">💰</span>
-                  <span><strong>Up to ₹25 Lakhs Seed Grants</strong> via SSIP 2.0 &amp; NIDHI-PRAYAS.</span>
+                  <span><strong>Seed &amp; Govt Grants</strong>: SSIP 2.0 (up to ₹2.5L), Startup Gujarat (up to ₹30L) &amp; SISFS (up to ₹70L).</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="text-rose-600 font-bold text-sm shrink-0">📜</span>
+                  <span><strong>Free IPR &amp; Patent Support</strong>: Up to ₹75,000 domestic &amp; ₹1.5L international filing via SSIP.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <span className="text-rose-600 font-bold text-sm shrink-0">⚙️</span>

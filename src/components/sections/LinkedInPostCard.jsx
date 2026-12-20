@@ -3,8 +3,10 @@ import ParallaxCard from '../common/ParallaxCard';
 
 export default function LinkedInPostCard({ post, index = 0 }) {
   const [imageError, setImageError] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
 
   const hasImage = post?.imageUrl && !imageError;
+  const avatarSrc = avatarError ? '/images/pierc-logo.jpg' : (post?.authorAvatar || '/images/pierc-logo.jpg');
 
   return (
     <ParallaxCard
@@ -65,11 +67,12 @@ export default function LinkedInPostCard({ post, index = 0 }) {
 
         {/* 2. PIERC Branding & Meta */}
         <div className="flex items-center gap-3 pt-1">
-          <div className="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center p-1 border border-hairline-light shrink-0">
+          <div className="w-9 h-9 rounded-full bg-white overflow-hidden flex items-center justify-center border border-hairline-light shrink-0">
             <img
-              src="https://lh3.googleusercontent.com/aida/AEtjO1UbvtsGiSYqRYgryRgeI3-qIBfqxqSA2VQCauLRbtoKc2aZdFtjJbMq8Rb9Sn-4dlWB8kn_iACGfUPukOQpyEoVCBuJK0y_B5rLKlDHjdDlZ0hafmM5A-vFXiBTK-40HHWDk1xqaiC1w0CW-XKOIuxylkaWxcTpAY8ZMzLiv6Jj8xbvZip5F8xFf8uFeUh5n7wqPtlOCfzeMLR_N4MyYXyKBD_PEc_axvdewfE-WnqjOInRBRMKeCNTBfI"
+              src={avatarSrc}
               alt="PIERC Logo"
-              className="w-full h-full object-contain"
+              onError={() => setAvatarError(true)}
+              className="w-full h-full object-cover"
             />
           </div>
           <div className="flex-1 min-w-0">

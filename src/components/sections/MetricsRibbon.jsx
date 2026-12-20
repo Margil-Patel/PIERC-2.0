@@ -1,8 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { ecosystemMetrics } from '../../data/ecosystemData';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useSiteData } from '../../context/SiteDataContext';
 import ParallaxCard from '../common/ParallaxCard';
 
 export default function MetricsRibbon() {
+  const { siteData } = useSiteData();
+  const ecosystemMetrics = useMemo(
+    () => siteData.ecosystemMetrics || [],
+    [siteData.ecosystemMetrics]
+  );
   const sectionRef = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
   const [displayValues, setDisplayValues] = useState(
@@ -70,7 +75,7 @@ export default function MetricsRibbon() {
 
     const animId = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(animId);
-  }, [isVisible]);
+  }, [isVisible, ecosystemMetrics]);
 
   return (
     <section

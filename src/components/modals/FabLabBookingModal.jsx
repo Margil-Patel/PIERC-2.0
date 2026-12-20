@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { useSiteData } from '../../context/SiteDataContext';
 
 export default function FabLabBookingModal({ isOpen, onClose, defaultBay = '' }) {
+  const { submitApplication } = useSiteData();
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({
     bay: defaultBay || 'Prototyping Bay A (3D Fabrication)',
@@ -20,8 +22,20 @@ export default function FabLabBookingModal({ isOpen, onClose, defaultBay = '' })
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    await submitApplication({
+      trackingId: `FAB-2026-${Math.floor(100000 + Math.random() * 900000)}`,
+      applicationType: 'FabLab Booking',
+      candidateName: formData.name,
+      startupOrTopic: formData.notes ? formData.notes.slice(0, 80) : formData.equipment,
+      programOrTrack: formData.bay,
+      sector: formData.equipment,
+      stage: formData.dateSlot || 'Flexible',
+      fundingNeeded: formData.timeSlot,
+      email: formData.email,
+      pitchOrNotes: formData.notes || `Booked ${formData.bay} on ${formData.dateSlot} (${formData.timeSlot})`,
+    });
     setSubmitted(true);
   };
 

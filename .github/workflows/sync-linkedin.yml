@@ -1,0 +1,42 @@
+name: Sync PIERC LinkedIn Posts
+
+on:
+  schedule:
+    # Run every 6 hours to pull the latest 6 posts from PIERC's LinkedIn page
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-linkedin:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Sync latest 6 PIERC LinkedIn posts
+        env:
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_ORG_ID: ${{ secrets.LINKEDIN_ORG_ID }}
+          LINKEDIN_FEED_URL: ${{ secrets.LINKEDIN_FEED_URL }}
+        run: node scripts/syncLinkedInPosts.js
+
+      - name: Commit and push updated LinkedIn posts
+        run: |
+          if [ -n "$(git status --porcelain public/data/linkedin-posts.json src/data/piercLinkedInPosts.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/data/linkedin-posts.json src/data/piercLinkedInPosts.json
+            git commit -m "chore(sync): update latest 6 PIERC LinkedIn posts"
+            git push
+          else
+            echo "No new LinkedIn posts to commit."
+          fi

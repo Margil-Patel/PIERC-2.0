@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { flagshipPlatforms } from '../../data/ecosystemData';
+import { useSiteData } from '../../context/SiteDataContext';
 import ParallaxCard from '../common/ParallaxCard';
 
 export default function FlagshipsSection({ onSelectPlatform }) {
+  const { siteData } = useSiteData();
+  const flagshipPlatforms = siteData.flagshipPlatforms || [];
   const [selectedCategory, setSelectedCategory] = useState('All');
 
-  const categories = ['All', 'Annual Flagship', 'Build Challenge', 'Diversity & Scale', 'Hardware Innovation', 'Bio & MedTech', 'Next Gen'];
+  const categories = ['All', ...new Set(flagshipPlatforms.map((p) => p.category).filter(Boolean))];
 
   const filteredPlatforms = selectedCategory === 'All'
     ? flagshipPlatforms

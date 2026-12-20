@@ -1,11 +1,15 @@
 import React from 'react';
-import { flagshipPrograms } from '../../data/ecosystemData';
+import { useSiteData } from '../../context/SiteDataContext';
 import ParallaxCard from '../common/ParallaxCard';
 
 export default function ProgramsSection({ onOpenIncubationModal }) {
-  const nivesh = flagshipPrograms.find(p => p.id === 'nivesh');
-  const healthtech = flagshipPrograms.find(p => p.id === 'healthtech');
-  const otherPrograms = flagshipPrograms.filter(p => p.id !== 'nivesh' && p.id !== 'healthtech');
+  const { siteData } = useSiteData();
+  const flagshipPrograms = siteData.flagshipPrograms || [];
+  const nivesh = flagshipPrograms.find((p) => p.featured) || flagshipPrograms[0];
+  const healthtech =
+    flagshipPrograms.find((p) => p.id !== nivesh?.id && (p.id === 'healthtech' || p.badge === 'Specialized Track')) ||
+    flagshipPrograms.find((p) => p.id !== nivesh?.id);
+  const otherPrograms = flagshipPrograms.filter((p) => p.id !== nivesh?.id && p.id !== healthtech?.id);
 
   return (
     <section id="flagship-programs" className="w-full bg-surface py-12 lg:py-18 border-b border-hairline-light select-none overflow-hidden">
@@ -60,26 +64,28 @@ export default function ProgramsSection({ onOpenIncubationModal }) {
                 </div>
 
                 {/* Value Props 3-Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-outline-variant/30">
-                  {nivesh.metrics.map((m, idx) => (
-                    <div key={idx} className="p-3 rounded-xl bg-surface-card/90 backdrop-blur-sm border border-hairline-light shadow-2xs">
-                      <span className="font-label-caps text-[9px] text-on-surface-variant block uppercase font-semibold">
-                        {m.label}
-                      </span>
-                      <span className="font-headline-md text-xl font-bold text-primary block mt-0.5">
-                        {m.value}
-                      </span>
-                      <span className="font-body-sm text-[11px] text-on-surface-variant block mt-0.5">
-                        {m.subtext}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                {Array.isArray(nivesh.metrics) && nivesh.metrics.length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-outline-variant/30">
+                    {nivesh.metrics.map((m, idx) => (
+                      <div key={idx} className="p-3 rounded-xl bg-surface-card/90 backdrop-blur-sm border border-hairline-light shadow-2xs">
+                        <span className="font-label-caps text-[9px] text-on-surface-variant block uppercase font-semibold">
+                          {m.label}
+                        </span>
+                        <span className="font-headline-md text-xl font-bold text-primary block mt-0.5">
+                          {m.value}
+                        </span>
+                        <span className="font-body-sm text-[11px] text-on-surface-variant block mt-0.5">
+                          {m.subtext}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 {/* Action CTA */}
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button
-                    onClick={() => onOpenIncubationModal('nivesh')}
+                    onClick={() => onOpenIncubationModal(nivesh.id || 'nivesh')}
                     className="inline-flex items-center justify-center h-10 px-5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-body-md text-xs font-semibold transition-all shadow-md hover:shadow-lg hover:shadow-primary/25"
                   >
                     {nivesh.cta} →
@@ -101,7 +107,7 @@ export default function ProgramsSection({ onOpenIncubationModal }) {
                     {healthtech.badge}
                   </span>
                   <div className="w-9 h-9 rounded-xl bg-secondary-container/20 flex items-center justify-center text-secondary">
-                    <span className="material-symbols-outlined text-[20px]">{healthtech.icon}</span>
+                    <span className="material-symbols-outlined text-[20px]">{healthtech.icon || 'medical_services'}</span>
                   </div>
                 </div>
 
@@ -114,7 +120,7 @@ export default function ProgramsSection({ onOpenIncubationModal }) {
                 </p>
 
                 <div className="space-y-2 pt-2 border-t border-hairline-light/60">
-                  {healthtech.features.map((feat, idx) => (
+                  {(healthtech.features || []).map((feat, idx) => (
                     <div key={idx} className="flex items-start gap-2 font-body-sm text-xs text-on-surface font-medium">
                       <span className="material-symbols-outlined text-secondary text-[15px] shrink-0 mt-0.5">verified</span>
                       <span>{feat}</span>
@@ -125,7 +131,7 @@ export default function ProgramsSection({ onOpenIncubationModal }) {
 
               <div className="pt-5">
                 <button
-                  onClick={() => onOpenIncubationModal('healthtech')}
+                  onClick={() => onOpenIncubationModal(healthtech.id || 'healthtech')}
                   className="w-full inline-flex items-center justify-center h-9 rounded-xl bg-surface-container hover:bg-primary hover:text-on-primary text-primary font-body-sm text-xs font-semibold transition-all shadow-2xs"
                 >
                   {healthtech.cta} →
@@ -163,7 +169,7 @@ export default function ProgramsSection({ onOpenIncubationModal }) {
                 </p>
 
                 <ul className="space-y-1 pt-1.5">
-                  {prog.features.map((f, fIdx) => (
+                  {(prog.features || []).map((f, fIdx) => (
                     <li key={fIdx} className="text-xs text-on-surface font-medium flex items-center gap-1.5">
                       <span className="w-1 h-1 rounded-full bg-primary shrink-0"></span>
                       <span>{f}</span>

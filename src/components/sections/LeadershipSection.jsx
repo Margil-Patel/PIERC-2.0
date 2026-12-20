@@ -1,8 +1,11 @@
 import React from 'react';
-import { boardOfGovernors, operatingLeadership } from '../../data/ecosystemData';
+import { useSiteData } from '../../context/SiteDataContext';
 import ParallaxCard from '../common/ParallaxCard';
 
 export default function LeadershipSection({ onOpenMentorModal }) {
+  const { siteData } = useSiteData();
+  const boardOfGovernors = siteData.boardOfGovernors || [];
+  const operatingLeadership = siteData.operatingLeadership || [];
   return (
     <section id="leadership-governance" className="w-full bg-surface py-20 lg:py-28 border-b border-hairline-light">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">

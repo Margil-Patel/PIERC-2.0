@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { fourPillars } from '../../data/ecosystemData';
+import React from 'react';
+import { useSiteData } from '../../context/SiteDataContext';
 import ParallaxCard from '../common/ParallaxCard';
 
 export default function PillarsSection({ onOpenIncubationModal }) {
-  const [expandedPillar, setExpandedPillar] = useState(null);
+  const { siteData } = useSiteData();
+  const fourPillars = siteData.fourPillars || [];
 
   return (
     <section id="ecosystem-pillars" className="w-full bg-surface py-12 lg:py-18 border-b border-hairline-light select-none overflow-hidden">
@@ -13,7 +14,7 @@ export default function PillarsSection({ onOpenIncubationModal }) {
         <div className="max-w-2xl mb-10 space-y-2.5">
           <div className="reveal-eyebrow font-label-caps uppercase tracking-widest text-primary font-semibold text-[11px] flex items-center gap-2.5">
             <span className="reveal-eyebrow-line bg-primary" />
-            <span>About PIERC</span>
+            <span>Ecosystem Pillars</span>
           </div>
           <h2 className="reveal-heading font-headline-xl text-2xl sm:text-3xl lg:text-4xl text-on-surface font-extrabold tracking-tight">
             An ecosystem engineered to propel bold ideas from campus to market.
