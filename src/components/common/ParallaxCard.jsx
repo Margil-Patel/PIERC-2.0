@@ -8,6 +8,9 @@ import React, { useRef, useState, useEffect } from 'react';
 const DEPTH_SPEEDS = [0.15, 0.25, 0.18, 0.30, 0.20, 0.22];
 const HORIZONTAL_DIRECTIONS = [-1, 1, -0.75, 0.75, -0.5, 0.5];
 
+const CONTENT_LAYOUT_CLASS_RE =
+  /^(?:(?:sm|md|lg|xl|2xl):)?(?:flex|inline-flex|flex-col|flex-row|flex-wrap|flex-nowrap|items-\S+|justify-\S+|gap(?:-[xy])?-\S+|space-[xy]-\S+)$/;
+
 export default function ParallaxCard({
   children,
   index = 0,
@@ -15,7 +18,7 @@ export default function ParallaxCard({
   contentClassName = '',
   style = {},
   onClick,
-  maxTilt = 12,
+  maxTilt = 10,
   ...props
 }) {
   const cardRef = useRef(null);
@@ -132,11 +135,11 @@ export default function ParallaxCard({
   };
 
   const hoverTransformStyle = {
-    transform: `perspective(1000px) rotateX(${tilt.rotateX.toFixed(2)}deg) rotateY(${tilt.rotateY.toFixed(2)}deg) translate3d(0px, -8px, 24px) scale(1.03)`,
+    transform: `perspective(1000px) rotateX(${tilt.rotateX.toFixed(2)}deg) rotateY(${tilt.rotateY.toFixed(2)}deg) translate3d(0px, -6px, 0px) scale(1.03)`,
     opacity: 1,
     boxShadow:
-      '0 25px 35px -10px rgba(225, 29, 72, 0.22), 0 12px 20px -6px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(225, 29, 72, 0.35)',
-    transition: 'transform 0.08s ease-out, box-shadow 0.3s ease, opacity 0.3s ease',
+      '0 22px 32px -10px rgba(225, 29, 72, 0.20), 0 10px 18px -6px rgba(0, 0, 0, 0.08)',
+    transition: 'transform 0.12s ease-out, box-shadow 0.3s ease, opacity 0.3s ease',
     zIndex: 30,
   };
 
@@ -144,6 +147,21 @@ export default function ParallaxCard({
     ...parallaxTransform,
     transition: 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease-out, box-shadow 0.35s ease',
   };
+
+  const classTokens = className.split(/\s+/).filter(Boolean);
+  const outerClassTokens = classTokens.filter((token) => !CONTENT_LAYOUT_CLASS_RE.test(token));
+  const innerLayoutTokens = classTokens.filter((token) => CONTENT_LAYOUT_CLASS_RE.test(token));
+  const hasFlexKeyword = innerLayoutTokens.some((token) => /(?:^|:)(?:flex|inline-flex)$/.test(token));
+  const needsFlexContainer = innerLayoutTokens.some((token) =>
+    /(?:^|:)(?:flex-col|flex-row|items-|justify-|gap(?:-[xy])?-)/.test(token)
+  );
+  const needsFullHeight = needsFlexContainer || classTokens.some((token) => /(?:^|:)h-full$/.test(token));
+  const resolvedInnerLayout =
+    contentClassName ||
+    [
+      ...(needsFlexContainer && !hasFlexKeyword ? ['flex flex-col'] : []),
+      ...innerLayoutTokens,
+    ].join(' ');
 
   return (
     <div
@@ -155,9 +173,8 @@ export default function ParallaxCard({
       style={{
         ...style,
         ...(isHovered ? hoverTransformStyle : resetTransformStyle),
-        transformStyle: 'preserve-3d',
       }}
-      className={`group relative overflow-hidden ${className}`}
+      className={`group relative overflow-hidden flex flex-col ${outerClassTokens.join(' ')}`}
       {...props}
     >
       {/* Dynamic Cursor Spotlight Radial Overlay */}
@@ -165,25 +182,12 @@ export default function ParallaxCard({
         className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300 z-10"
         style={{
           opacity: isHovered ? 1 : 0,
-          background: `radial-gradient(450px circle at ${mousePos.x}% ${mousePos.y}%, rgba(225, 29, 72, 0.18), rgba(255, 255, 255, 0) 65%)`,
-        }}
-      />
-
-      {/* Dynamic Cursor Border Glow Overlay */}
-      <div
-        className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300 z-10"
-        style={{
-          opacity: isHovered ? 1 : 0,
-          background: `radial-gradient(350px circle at ${mousePos.x}% ${mousePos.y}%, rgba(225, 29, 72, 0.28), transparent 70%)`,
+          background: `radial-gradient(420px circle at ${mousePos.x}% ${mousePos.y}%, rgba(225, 29, 72, 0.22), rgba(255, 255, 255, 0) 68%)`,
         }}
       />
 
       {/* Card Content Layer */}
-      <div
-        className={`relative z-20 w-full h-full ${
-          contentClassName || (className.includes('justify-between') ? 'flex flex-col justify-between' : '')
-        }`}
-      >
+      <div className={`relative z-20 w-full ${needsFullHeight ? 'flex-1 ' : ''}${resolvedInnerLayout}`}>
         {children}
       </div>
     </div>

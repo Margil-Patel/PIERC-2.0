@@ -37,6 +37,7 @@ function AppContent() {
 
   const [platformModalOpen, setPlatformModalOpen] = useState(false);
   const [selectedPlatform, setSelectedPlatform] = useState(null);
+  const [platformOrigin, setPlatformOrigin] = useState(null);
 
   const handleOpenIncubationModal = (programId = 'nivesh') => {
     navigate(`/apply?program=${encodeURIComponent(programId)}`);
@@ -47,9 +48,15 @@ function AppContent() {
     setBookingModalOpen(true);
   };
 
-  const handleOpenPlatformModal = (platform) => {
+  const handleOpenPlatformModal = (platform, origin = null) => {
     setSelectedPlatform(platform);
+    setPlatformOrigin(origin);
     setPlatformModalOpen(true);
+  };
+
+  const handleClosePlatformModal = () => {
+    setPlatformModalOpen(false);
+    setPlatformOrigin(null);
   };
 
   return (
@@ -165,8 +172,9 @@ function AppContent() {
 
       <PlatformModal
         platform={selectedPlatform}
+        origin={platformOrigin}
         isOpen={platformModalOpen}
-        onClose={() => setPlatformModalOpen(false)}
+        onClose={handleClosePlatformModal}
         onRegister={(platformTitle) => handleOpenIncubationModal(`event-${platformTitle}`)}
       />
     </div>
