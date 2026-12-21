@@ -2,8 +2,8 @@ name: Sync PIERC LinkedIn Posts
 
 on:
   schedule:
-    # Run every 6 hours to pull the latest 6 posts from PIERC's LinkedIn page
-    - cron: '0 */6 * * *'
+    # Run every 30 minutes to pull the latest 6 posts from PIERC's LinkedIn feed
+    - cron: '*/30 * * * *'
   workflow_dispatch:
 
 permissions:

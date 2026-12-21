@@ -1,6 +1,7 @@
 import bundledLinkedInFeed from '../data/piercLinkedInPosts.json';
 
 const PIERC_COMPANY_URL = 'https://www.linkedin.com/company/pierc-parul-university/';
+const DEFAULT_LINKEDIN_FEED_URL = 'https://rss.app/feeds/UYQv91nbGEVzf6Q9.xml';
 const DEFAULT_AVATAR = '/images/pierc-logo.jpg';
 const DEFAULT_POST_LIMIT = 6;
 
@@ -172,16 +173,19 @@ export async function getLatestPosts(limit = DEFAULT_POST_LIMIT, overrideFeedUrl
   const envApiUrl = import.meta.env.VITE_LINKEDIN_API_URL;
   const candidateUrls = [];
 
-  if (
-    overrideFeedUrl &&
+  const feedUrl =
+    (overrideFeedUrl &&
     overrideFeedUrl.trim() &&
     !/^https?:\/\/(?:www\.)?linkedin\.com\//i.test(overrideFeedUrl.trim())
-  ) {
-    candidateUrls.push({ url: overrideFeedUrl.trim(), options: {} });
-  }
+      ? overrideFeedUrl.trim()
+      : '') ||
+    (envApiUrl && !envApiUrl.includes('YOUR_EMBED_ID') && envApiUrl.trim() !== ''
+      ? envApiUrl.trim()
+      : '') ||
+    DEFAULT_LINKEDIN_FEED_URL;
 
-  if (envApiUrl && !envApiUrl.includes('YOUR_EMBED_ID') && envApiUrl.trim() !== '') {
-    candidateUrls.push({ url: envApiUrl.trim(), options: {} });
+  if (feedUrl) {
+    candidateUrls.push({ url: feedUrl, options: { cache: 'no-store' } });
   }
 
   candidateUrls.push(

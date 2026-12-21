@@ -46,7 +46,7 @@ export function createDefaultSiteData() {
     operatingLeadership: structuredClone(operatingLeadership),
     incubatedStartups: structuredClone(incubatedStartups),
     about: structuredClone(DEFAULT_ABOUT_DATA),
-    linkedinFeedUrl: '',
+    linkedinFeedUrl: 'https://rss.app/feeds/UYQv91nbGEVzf6Q9.xml',
     customAnnouncements: [],
   };
 }
@@ -61,6 +61,10 @@ function mergeWithDefaults(candidate) {
       ...defaults.about,
       ...(candidate.about || {}),
     },
+    linkedinFeedUrl:
+      candidate.linkedinFeedUrl && String(candidate.linkedinFeedUrl).trim()
+        ? String(candidate.linkedinFeedUrl).trim()
+        : defaults.linkedinFeedUrl,
     customAnnouncements: Array.isArray(candidate.customAnnouncements)
       ? candidate.customAnnouncements
       : defaults.customAnnouncements,
