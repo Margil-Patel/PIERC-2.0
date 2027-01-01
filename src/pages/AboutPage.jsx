@@ -11,8 +11,9 @@ import CtaSection from '../components/sections/CtaSection';
 
 export default function AboutPage({ onOpenIncubationModal, onOpenMentorModal }) {
   return (
-    <Spatial3DContainer>
-      {/* Hero Banner for About */}
+    <>
+      <Spatial3DContainer>
+        {/* Hero Banner for About */}
       <SpatialScene id="about-hero" index={0}>
         <section className="relative bg-gradient-to-br from-[#fff0f4] via-[#fce7f0] to-[#fbcfe8]/40 text-slate-900 py-16 sm:py-20 px-4 sm:px-6 lg:px-8 overflow-hidden border-b border-pink-200/80">
           <div className="absolute top-0 right-1/4 w-96 h-96 bg-pink-300/30 rounded-full blur-3xl pointer-events-none" />
@@ -60,14 +61,13 @@ export default function AboutPage({ onOpenIncubationModal, onOpenMentorModal }) 
       <SpatialScene id="about-startups" index={5.5}>
         <StartupsShowcaseSection />
       </SpatialScene>
+      </Spatial3DContainer>
 
-      {/* CTA Section */}
-      <SpatialScene id="about-cta" index={6}>
-        <CtaSection
-          onOpenIncubationModal={onOpenIncubationModal}
-          onOpenMentorModal={onOpenMentorModal}
-        />
-      </SpatialScene>
-    </Spatial3DContainer>
+      {/* CTA Section (unified with Footer without 3D exit depth) */}
+      <CtaSection
+        onOpenIncubationModal={onOpenIncubationModal}
+        onOpenMentorModal={onOpenMentorModal}
+      />
+    </>
   );
 }

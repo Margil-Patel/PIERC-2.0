@@ -25,8 +25,9 @@ export default function HomePage({
   onOpenPlatformModal,
 }) {
   return (
-    <Spatial3DContainer>
-      {/* 0. Full Landscape Video Intro Banner */}
+    <>
+      <Spatial3DContainer>
+        {/* 0. Full Landscape Video Intro Banner */}
       <SpatialScene id="scene-video-banner" index={0}>
         <VideoBannerSection />
       </SpatialScene>
@@ -100,14 +101,13 @@ export default function HomePage({
       <SpatialScene id="scene-moments-reel" index={9.5}>
         <MomentsPhotoReel />
       </SpatialScene>
+      </Spatial3DContainer>
 
-      {/* 10. Call to Action */}
-      <SpatialScene id="scene-cta" index={10}>
-        <CtaSection
-          onOpenIncubationModal={onOpenIncubationModal}
-          onOpenMentorModal={onOpenMentorModal}
-        />
-      </SpatialScene>
-    </Spatial3DContainer>
+      {/* 10. Call to Action (unified with Footer without 3D exit depth) */}
+      <CtaSection
+        onOpenIncubationModal={onOpenIncubationModal}
+        onOpenMentorModal={onOpenMentorModal}
+      />
+    </>
   );
 }

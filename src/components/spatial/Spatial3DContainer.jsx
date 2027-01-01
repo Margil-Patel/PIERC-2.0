@@ -1,9 +1,7 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
-// Spatial 3D Context for sharing camera & scroll progress state with child scenes
+// Spatial 3D Context for sharing camera state and scene registration with child scenes
 const Spatial3DContext = createContext({
-  scrollY: 0,
-  smoothedScrollY: 0,
   viewportHeight: 800,
   isMobile: false,
   isReducedMotion: false,
@@ -15,7 +13,6 @@ const Spatial3DContext = createContext({
 export const useSpatial3D = () => useContext(Spatial3DContext);
 
 export function Spatial3DContainer({ children, perspective = 1400 }) {
-  const [scrollY, setScrollY] = useState(0);
   const [viewportHeight, setViewportHeight] = useState(
     typeof window !== 'undefined' ? window.innerHeight : 800
   );
@@ -27,15 +24,30 @@ export function Spatial3DContainer({ children, perspective = 1400 }) {
   const targetScrollRef = useRef(0);
   const currentScrollRef = useRef(0);
   const rafIdRef = useRef(null);
+  const activeSceneIdxRef = useRef(0);
+
+  const bgLayer1Ref = useRef(null);
+  const bgLayer2Ref = useRef(null);
+  const bgLayer3Ref = useRef(null);
+  const bgLayer4Ref = useRef(null);
+
+  const isMobileRef = useRef(isMobile);
+  const isReducedRef = useRef(isReducedMotion);
+  const vhRef = useRef(viewportHeight);
 
   // Check preferences and screen dimensions
   useEffect(() => {
     const checkMedia = () => {
       const mobile = window.innerWidth < 768;
-      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reduced =
+        Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const vh = window.innerHeight || 800;
+      isMobileRef.current = mobile;
+      isReducedRef.current = reduced;
+      vhRef.current = vh;
       setIsMobile(mobile);
       setIsReducedMotion(reduced);
-      setViewportHeight(window.innerHeight);
+      setViewportHeight(vh);
     };
 
     checkMedia();
@@ -43,103 +55,147 @@ export function Spatial3DContainer({ children, perspective = 1400 }) {
     return () => window.removeEventListener('resize', checkMedia);
   }, []);
 
-  // Smooth Scroll Loop (Lerp for cinematic camera movement)
+  const applyFrameRef = useRef(null);
+
+  // On-demand Smooth Scroll Loop: runs only while scroll lerp is settling
   useEffect(() => {
-    let lastTime = performance.now();
-
-    const handleScroll = () => {
-      targetScrollRef.current = window.scrollY || window.pageYOffset || 0;
-      setScrollY(targetScrollRef.current);
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    targetScrollRef.current = window.scrollY || window.pageYOffset || 0;
-    currentScrollRef.current = targetScrollRef.current;
-
-    const renderLoop = (time) => {
-      const delta = Math.min((time - lastTime) / 1000, 0.1);
-      lastTime = time;
-
-      // Lerp factor: smooth interpolation without lagging far behind scroll
-      const lerpFactor = isMobile || isReducedMotion ? 0.25 : 0.14;
+    const runFrame = () => {
+      const lerpFactor = isMobileRef.current || isReducedRef.current ? 0.28 : 0.16;
       const diff = targetScrollRef.current - currentScrollRef.current;
+      const settling = Math.abs(diff) > 0.25;
 
-      if (Math.abs(diff) > 0.1) {
+      if (settling) {
         currentScrollRef.current += diff * lerpFactor;
       } else {
         currentScrollRef.current = targetScrollRef.current;
       }
 
-      // Determine active scene based on current scroll position
-      if (scenesRef.current.length > 0) {
-        const vh = window.innerHeight || 800;
-        const center = currentScrollRef.current + vh / 2;
+      const scrollVal = currentScrollRef.current;
+      const vh = vhRef.current || window.innerHeight || 800;
+      const mobile = isMobileRef.current;
+      const reduced = isReducedRef.current;
+
+      // Update background parallax layers directly on DOM (zero React re-renders)
+      if (!reduced) {
+        if (bgLayer1Ref.current) {
+          bgLayer1Ref.current.style.transform = `translate3d(0, ${(-scrollVal * 0.05).toFixed(1)}px, -600px) scale(1.4)`;
+        }
+        if (bgLayer2Ref.current) {
+          bgLayer2Ref.current.style.transform = `translate3d(0, ${(-scrollVal * 0.12).toFixed(1)}px, -400px) rotateX(15deg) scale(1.3)`;
+        }
+        if (bgLayer3Ref.current) {
+          bgLayer3Ref.current.style.transform = `translate3d(0, ${(-scrollVal * 0.22).toFixed(1)}px, -250px) scale(1.2)`;
+        }
+        if (bgLayer4Ref.current) {
+          bgLayer4Ref.current.style.transform = `translate3d(0, ${(-scrollVal * 0.35).toFixed(1)}px, -120px)`;
+        }
+      }
+
+      // Batch-read all scene rects before writing transforms (avoids layout thrashing)
+      const scenes = scenesRef.current;
+      if (scenes.length > 0) {
+        const rects = scenes.map((s) => (s.node ? s.node.getBoundingClientRect() : null));
+        const center = scrollVal + vh / 2;
         let closestIdx = 0;
         let minDistance = Infinity;
 
-        scenesRef.current.forEach((scene, idx) => {
-          if (!scene.node) return;
-          const rect = scene.node.getBoundingClientRect();
-          const sceneCenter = rect.top + currentScrollRef.current + rect.height / 2;
+        for (let i = 0; i < scenes.length; i++) {
+          const rect = rects[i];
+          if (!rect) continue;
+          const sceneCenter = rect.top + scrollVal + rect.height / 2;
           const dist = Math.abs(center - sceneCenter);
           if (dist < minDistance) {
             minDistance = dist;
-            closestIdx = idx;
+            closestIdx = i;
           }
-        });
+        }
 
-        setActiveSceneIndex(closestIdx);
+        if (closestIdx !== activeSceneIdxRef.current) {
+          activeSceneIdxRef.current = closestIdx;
+          setActiveSceneIndex(closestIdx);
+        }
+
+        for (let i = 0; i < scenes.length; i++) {
+          const rect = rects[i];
+          if (rect && scenes[i].onUpdate) {
+            scenes[i].onUpdate(rect, vh, mobile, reduced);
+          }
+        }
       }
 
-      rafIdRef.current = requestAnimationFrame(renderLoop);
+      if (settling && !reduced) {
+        rafIdRef.current = requestAnimationFrame(runFrame);
+      } else {
+        rafIdRef.current = null;
+      }
     };
 
-    rafIdRef.current = requestAnimationFrame(renderLoop);
+    applyFrameRef.current = () => {
+      if (rafIdRef.current === null) {
+        rafIdRef.current = requestAnimationFrame(runFrame);
+      }
+    };
+
+    const handleScroll = () => {
+      targetScrollRef.current = window.scrollY || window.pageYOffset || 0;
+      if (isReducedRef.current) {
+        currentScrollRef.current = targetScrollRef.current;
+      }
+      applyFrameRef.current();
+    };
+
+    targetScrollRef.current = window.scrollY || window.pageYOffset || 0;
+    currentScrollRef.current = targetScrollRef.current;
+    runFrame();
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
-      if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
+      window.removeEventListener('resize', handleScroll);
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
     };
-  }, [isMobile, isReducedMotion]);
+  }, []);
 
-  const registerScene = (id, node) => {
+  const registerScene = useCallback((id, node, onUpdate) => {
     if (!node) return;
     const existing = scenesRef.current.find((s) => s.id === id);
     if (existing) {
       existing.node = node;
+      existing.onUpdate = onUpdate;
     } else {
-      scenesRef.current.push({ id, node });
+      scenesRef.current.push({ id, node, onUpdate });
     }
-  };
+    if (applyFrameRef.current) {
+      applyFrameRef.current();
+    }
+  }, []);
 
-  const unregisterScene = (id) => {
+  const unregisterScene = useCallback((id) => {
     scenesRef.current = scenesRef.current.filter((s) => s.id !== id);
-  };
+  }, []);
 
-  // Parallax shifts for background depth layers
-  const backgroundY1 = currentScrollRef.current * 0.05; // Far gradient
-  const backgroundY2 = currentScrollRef.current * 0.12; // 3D Grid
-  const backgroundY3 = currentScrollRef.current * 0.22; // Ambient particles
-  const backgroundY4 = currentScrollRef.current * 0.35; // Soft glow shapes
+  const contextValue = useMemo(
+    () => ({
+      viewportHeight,
+      isMobile,
+      isReducedMotion,
+      activeSceneIndex,
+      registerScene,
+      unregisterScene,
+    }),
+    [viewportHeight, isMobile, isReducedMotion, activeSceneIndex, registerScene, unregisterScene]
+  );
 
   return (
-    <Spatial3DContext.Provider
-      value={{
-        scrollY,
-        smoothedScrollY: currentScrollRef.current,
-        viewportHeight,
-        isMobile,
-        isReducedMotion,
-        activeSceneIndex,
-        registerScene,
-        unregisterScene,
-      }}
-    >
-      <div
-        className="spatial-environment relative w-full overflow-hidden"
-      >
+    <Spatial3DContext.Provider value={contextValue}>
+      <div className="spatial-environment relative w-full overflow-hidden">
         {/* =========================================================
-            BACKGROUND DEPTH SYSTEM (5 PARALLAX LAYERS)
+            BACKGROUND DEPTH SYSTEM (PARALLAX LAYERS)
         ========================================================= */}
         {!isReducedMotion && (
           <div
@@ -152,15 +208,16 @@ export function Spatial3DContainer({ children, perspective = 1400 }) {
           >
             {/* LAYER 1: Far Background Dynamic Gradient */}
             <div
+              ref={bgLayer1Ref}
               className="absolute inset-0 transition-colors duration-1000"
               style={{
-                transform: `translate3d(0, ${-backgroundY1}px, -600px) scale(1.4)`,
+                transform: 'translate3d(0, 0px, -600px) scale(1.4)',
                 background:
                   activeSceneIndex === 0
                     ? 'radial-gradient(ellipse at 70% 30%, rgba(254, 205, 211, 0.35), rgba(255, 255, 255, 0.95) 70%)'
-                    : activeSceneIndex === 3 // Journey Space
+                    : activeSceneIndex === 3
                     ? 'radial-gradient(ellipse at 50% 40%, rgba(253, 242, 248, 0.8), rgba(248, 250, 252, 0.98) 70%)'
-                    : activeSceneIndex === 5 // FabLab
+                    : activeSceneIndex === 5
                     ? 'radial-gradient(ellipse at 40% 60%, rgba(238, 242, 255, 0.6), rgba(255, 255, 255, 0.98) 70%)'
                     : 'radial-gradient(circle at 50% 50%, rgba(255, 241, 242, 0.4), rgba(255, 255, 255, 0.98) 80%)',
               }}
@@ -168,9 +225,10 @@ export function Spatial3DContainer({ children, perspective = 1400 }) {
 
             {/* LAYER 2: Subtle 3D Perspective Depth Grid */}
             <div
+              ref={bgLayer2Ref}
               className="absolute inset-[-20%] opacity-25"
               style={{
-                transform: `translate3d(0, ${-backgroundY2}px, -400px) rotateX(15deg) scale(1.3)`,
+                transform: 'translate3d(0, 0px, -400px) rotateX(15deg) scale(1.3)',
                 backgroundImage: `
                   linear-gradient(to right, rgba(244, 63, 94, 0.08) 1px, transparent 1px),
                   linear-gradient(to bottom, rgba(244, 63, 94, 0.08) 1px, transparent 1px)
@@ -183,36 +241,38 @@ export function Spatial3DContainer({ children, perspective = 1400 }) {
 
             {/* LAYER 3: Ambient Floating Particles */}
             <div
+              ref={bgLayer3Ref}
               className="absolute inset-0 opacity-40"
               style={{
-                transform: `translate3d(0, ${-backgroundY3}px, -250px) scale(1.2)`,
+                transform: 'translate3d(0, 0px, -250px) scale(1.2)',
               }}
             >
-              <div className="absolute top-[15%] left-[20%] w-2 h-2 rounded-full bg-rose-400 blur-[1px] animate-pulse" />
-              <div className="absolute top-[35%] right-[15%] w-3 h-3 rounded-full bg-amber-400 blur-[2px]" />
-              <div className="absolute top-[60%] left-[10%] w-2.5 h-2.5 rounded-full bg-pink-400 blur-[1px]" />
-              <div className="absolute top-[80%] right-[25%] w-2 h-2 rounded-full bg-rose-500 blur-[1px]" />
+              <div className="absolute top-[15%] left-[20%] w-2 h-2 rounded-full bg-rose-400 animate-pulse" />
+              <div className="absolute top-[35%] right-[15%] w-3 h-3 rounded-full bg-amber-400" />
+              <div className="absolute top-[60%] left-[10%] w-2.5 h-2.5 rounded-full bg-pink-400" />
+              <div className="absolute top-[80%] right-[25%] w-2 h-2 rounded-full bg-rose-500" />
             </div>
 
-            {/* LAYER 4: Soft Decorative Glow Orbs */}
+            {/* LAYER 4: Soft Decorative Glow Orbs (pure radial gradients avoid expensive runtime blur filters) */}
             <div
+              ref={bgLayer4Ref}
               className="absolute inset-0"
               style={{
-                transform: `translate3d(0, ${-backgroundY4}px, -120px)`,
+                transform: 'translate3d(0, 0px, -120px)',
               }}
             >
               <div
-                className="absolute top-1/4 right-1/4 w-96 h-96 rounded-full blur-[100px] transition-opacity duration-1000"
+                className="absolute top-1/4 right-1/4 w-[28rem] h-[28rem] rounded-full transition-opacity duration-1000"
                 style={{
-                  background: 'rgba(244, 63, 94, 0.12)',
-                  opacity: activeSceneIndex % 2 === 0 ? 0.8 : 0.3,
+                  background: 'radial-gradient(circle, rgba(244, 63, 94, 0.12) 0%, transparent 70%)',
+                  opacity: activeSceneIndex % 2 === 0 ? 0.85 : 0.35,
                 }}
               />
               <div
-                className="absolute bottom-1/3 left-1/5 w-80 h-80 rounded-full blur-[90px] transition-opacity duration-1000"
+                className="absolute bottom-1/3 left-1/5 w-[24rem] h-[24rem] rounded-full transition-opacity duration-1000"
                 style={{
-                  background: 'rgba(251, 113, 133, 0.1)',
-                  opacity: activeSceneIndex % 2 === 1 ? 0.8 : 0.3,
+                  background: 'radial-gradient(circle, rgba(251, 113, 133, 0.1) 0%, transparent 70%)',
+                  opacity: activeSceneIndex % 2 === 1 ? 0.85 : 0.35,
                 }}
               />
             </div>

@@ -88,6 +88,19 @@ function getPathPosition(t) {
   return { x, y, angle };
 }
 
+function generateFullCurvePathD() {
+  const points = [];
+  const steps = 100;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const pos = getPathPosition(t);
+    points.push(`${i === 0 ? 'M' : 'L'} ${pos.x} ${pos.y}`);
+  }
+  return points.join(' ');
+}
+
+const FULL_CURVE_D = generateFullCurvePathD();
+
 // Standalone Futuristic 3D-Inspired Light Bulb Visual Component (Desktop)
 function IdeaSparkBulb({ scrollProgress, stageIndex, totalStages }) {
   const stageProgress = stageIndex / (totalStages - 1);
@@ -424,9 +437,16 @@ export default function JourneySection({ onOpenIncubationModal }) {
   const [scrollProgress, setScrollProgress] = useState(0);
   const targetProgressRef = useRef(0);
   const smoothProgressRef = useRef(0);
+  const lastReactProgressRef = useRef(0);
+  const sectionRef = useRef(null);
+  const isInViewRef = useRef(false);
 
-  // Desktop Runway Ref
+  // Desktop Runway & Spaceship Refs
   const trackRef = useRef(null);
+  const desktopPathRef = useRef(null);
+  const desktopActivePathRef = useRef(null);
+  const desktopShipRef = useRef(null);
+  const desktopPathLengthRef = useRef(0);
 
   // Mobile S-Curve Runway & Spaceship Refs
   const mobileTrackRef = useRef(null);
@@ -434,6 +454,32 @@ export default function JourneySection({ onOpenIncubationModal }) {
   const mobileActivePathRef = useRef(null);
   const mobileCoreLaserRef = useRef(null);
   const mobileShipRef = useRef(null);
+  const mobilePathLengthRef = useRef(0);
+
+  // Update desktop active laser path & spaceship via direct DOM mutation (60fps, zero React re-renders)
+  const updateDesktopTrajectory = (progress) => {
+    const clamped = Math.max(0, Math.min(1, progress));
+    if (desktopPathRef.current && !desktopPathLengthRef.current) {
+      try {
+        desktopPathLengthRef.current = desktopPathRef.current.getTotalLength() || 0;
+      } catch {
+        // ignore
+      }
+    }
+    const totalLen = desktopPathLengthRef.current;
+    if (totalLen && desktopActivePathRef.current) {
+      const offset = totalLen * (1 - clamped);
+      desktopActivePathRef.current.style.strokeDasharray = `${totalLen}`;
+      desktopActivePathRef.current.style.strokeDashoffset = `${offset}`;
+    }
+    if (desktopShipRef.current) {
+      const pos = getPathPosition(clamped);
+      const depthScale = 1 + Math.sin(clamped * Math.PI) * 0.12;
+      desktopShipRef.current.style.left = `${pos.x}%`;
+      desktopShipRef.current.style.top = `${pos.y}%`;
+      desktopShipRef.current.style.transform = `translate(-50%, -50%) rotate(${pos.angle.toFixed(2)}deg) scale(${depthScale.toFixed(3)})`;
+    }
+  };
 
   // Update mobile active laser flight path & spaceship transform along path
   const updateMobileTrajectory = (progress) => {
@@ -441,7 +487,10 @@ export default function JourneySection({ onOpenIncubationModal }) {
     if (!path) return;
 
     try {
-      const totalLen = path.getTotalLength();
+      if (!mobilePathLengthRef.current) {
+        mobilePathLengthRef.current = path.getTotalLength() || 0;
+      }
+      const totalLen = mobilePathLengthRef.current;
       if (!totalLen) return;
 
       const clamped = Math.max(0, Math.min(1, progress));
@@ -482,7 +531,7 @@ export default function JourneySection({ onOpenIncubationModal }) {
   };
 
   useEffect(() => {
-    let animId;
+    let animId = null;
 
     const updateScrollProgress = () => {
       const isMobile = window.innerWidth < 768;
@@ -500,67 +549,86 @@ export default function JourneySection({ onOpenIncubationModal }) {
       if (totalHeight <= 0) return;
 
       const currentScroll = windowHeight * (isMobile ? 0.45 : 0.4) - topOffset;
-      let progress = currentScroll / totalHeight;
+      const progress = currentScroll / totalHeight;
       targetProgressRef.current = Math.max(0, Math.min(1, progress));
     };
 
-    const handleScroll = () => {
-      updateScrollProgress();
+    const runStep = () => {
+      const diff = targetProgressRef.current - smoothProgressRef.current;
+      const settling = Math.abs(diff) > 0.0005;
+
+      if (settling) {
+        smoothProgressRef.current += diff * 0.14;
+      } else {
+        smoothProgressRef.current = targetProgressRef.current;
+      }
+
+      const current = smoothProgressRef.current;
+      updateDesktopTrajectory(current);
+      updateMobileTrajectory(current);
+
+      // Quantize React state updates to 1% steps so checkpoints/bulbs update cleanly without 60fps re-renders
+      const quantized = Math.round(current * 100) / 100;
+      if (quantized !== lastReactProgressRef.current) {
+        lastReactProgressRef.current = quantized;
+        setScrollProgress(quantized);
+      }
+
+      if (settling && isInViewRef.current) {
+        animId = requestAnimationFrame(runStep);
+      } else {
+        animId = null;
+      }
     };
 
-    const loop = () => {
-      // Smooth exponential decay lerp for buttery scroll tracking
-      smoothProgressRef.current += (targetProgressRef.current - smoothProgressRef.current) * 0.12;
-      setScrollProgress(smoothProgressRef.current);
-      updateMobileTrajectory(smoothProgressRef.current);
-      animId = requestAnimationFrame(loop);
+    const ensureLoop = () => {
+      if (animId === null && isInViewRef.current) {
+        animId = requestAnimationFrame(runStep);
+      }
     };
+
+    const handleScroll = () => {
+      if (!isInViewRef.current) return;
+      updateScrollProgress();
+      ensureLoop();
+    };
+
+    let observer;
+    if ('IntersectionObserver' in window && sectionRef.current) {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          isInViewRef.current = entry.isIntersecting;
+          if (entry.isIntersecting) {
+            updateScrollProgress();
+            ensureLoop();
+          } else if (animId !== null) {
+            cancelAnimationFrame(animId);
+            animId = null;
+          }
+        },
+        { rootMargin: '250px 0px' }
+      );
+      observer.observe(sectionRef.current);
+    } else {
+      isInViewRef.current = true;
+    }
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleScroll, { passive: true });
     updateScrollProgress();
-    updateMobileTrajectory(smoothProgressRef.current);
-    animId = requestAnimationFrame(loop);
+    runStep();
 
     return () => {
+      if (observer) observer.disconnect();
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
-      cancelAnimationFrame(animId);
+      if (animId !== null) cancelAnimationFrame(animId);
     };
   }, []);
 
-  // Desktop trajectory calculations (preserved)
-  const shipPos = getPathPosition(scrollProgress);
-
-  const generateFullCurvePathD = () => {
-    const points = [];
-    const steps = 100;
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      const pos = getPathPosition(t);
-      points.push(`${i === 0 ? 'M' : 'L'} ${pos.x} ${pos.y}`);
-    }
-    return points.join(' ');
-  };
-
-  const generateActiveCurvePathD = (progress) => {
-    if (progress <= 0) return "";
-    const points = [];
-    const steps = Math.max(2, Math.floor(progress * 100));
-    for (let i = 0; i <= steps; i++) {
-      const t = (i / steps) * progress;
-      const pos = getPathPosition(t);
-      points.push(`${i === 0 ? 'M' : 'L'} ${pos.x} ${pos.y}`);
-    }
-    return points.join(' ');
-  };
-
-  const fullCurveD = generateFullCurvePathD();
-  const activeCurveD = generateActiveCurvePathD(scrollProgress);
-  const shipDepthScale = 1 + Math.sin(scrollProgress * Math.PI) * 0.12;
-
   return (
     <section
+      ref={sectionRef}
       id="journey"
       className="relative w-full bg-gradient-to-b from-white via-pink-50/40 to-[#fff4f6] text-slate-900 py-12 lg:py-24 overflow-hidden border-b border-slate-200 select-none"
     >
@@ -880,7 +948,8 @@ export default function JourneySection({ onOpenIncubationModal }) {
 
             {/* Faint Background Trajectory Guide Path */}
             <path
-              d={fullCurveD}
+              ref={desktopPathRef}
+              d={FULL_CURVE_D}
               fill="none"
               stroke="#cbd5e1"
               strokeWidth="0.4"
@@ -889,23 +958,27 @@ export default function JourneySection({ onOpenIncubationModal }) {
             />
 
             {/* Active Glowing Laser Flight Path */}
-            {activeCurveD && (
-              <path
-                d={activeCurveD}
-                fill="none"
-                stroke="url(#flightCurveGrad)"
-                strokeWidth="0.9"
-                filter="url(#curvePathGlow)"
-              />
-            )}
+            <path
+              ref={desktopActivePathRef}
+              d={FULL_CURVE_D}
+              fill="none"
+              stroke="url(#flightCurveGrad)"
+              strokeWidth="0.9"
+              filter="url(#curvePathGlow)"
+              style={{
+                strokeDasharray: 120,
+                strokeDashoffset: 120,
+              }}
+            />
           </svg>
 
           {/* Spaceship Graphic Gliding Down the Curved Path */}
           <div
+            ref={desktopShipRef}
             style={{
-              left: `${shipPos.x}%`,
-              top: `${shipPos.y}%`,
-              transform: `translate(-50%, -50%) rotate(${shipPos.angle}deg) scale(${shipDepthScale})`,
+              left: '50%',
+              top: '3%',
+              transform: 'translate(-50%, -50%) rotate(0deg) scale(1)',
             }}
             className="absolute z-30 pointer-events-none"
           >

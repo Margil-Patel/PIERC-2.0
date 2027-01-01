@@ -21,9 +21,14 @@ export default function DigitalBrain() {
   // Canvas-based interactive animated neural sparks & ambient particles
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const container = containerRef.current;
+    if (!canvas || !container) return undefined;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return undefined;
+    }
     const ctx = canvas.getContext('2d');
-    let animId;
+    let animId = null;
+    let isInView = true;
 
     let width = (canvas.width = canvas.parentElement.clientWidth);
     let height = (canvas.height = canvas.parentElement.clientHeight);
@@ -33,7 +38,7 @@ export default function DigitalBrain() {
       width = canvas.width = canvas.parentElement.clientWidth;
       height = canvas.height = canvas.parentElement.clientHeight;
     };
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
 
     // Dynamic Pulsing Synaptic Hotspots - Refined Micro-Sparks
     const hotspots = [
@@ -64,10 +69,14 @@ export default function DigitalBrain() {
     }));
 
     const render = () => {
+      if (!isInView) {
+        animId = null;
+        return;
+      }
       animId = requestAnimationFrame(render);
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Ambient Floating Particles
+      // 1. Ambient Floating Particles (avoid per-particle shadowBlur for smooth 60fps)
       particles.forEach((p) => {
         p.x += p.vx;
         p.y += p.vy;
@@ -82,10 +91,7 @@ export default function DigitalBrain() {
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fillStyle = `${p.color} ${currentAlpha})`;
-        ctx.shadowColor = p.color.includes('236') ? '#ec4899' : '#94a3b8';
-        ctx.shadowBlur = 4;
         ctx.fill();
-        ctx.shadowBlur = 0;
       });
 
       // 2. Pulsing Synaptic Hotspots
@@ -111,17 +117,32 @@ export default function DigitalBrain() {
         ctx.beginPath();
         ctx.arc(hx, hy, radius, 0, Math.PI * 2);
         ctx.fillStyle = h.color;
-        ctx.shadowColor = h.color;
-        ctx.shadowBlur = 6;
         ctx.fill();
-        ctx.shadowBlur = 0;
       });
     };
+
+    let observer;
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          isInView = entry.isIntersecting;
+          if (isInView && animId === null) {
+            render();
+          } else if (!isInView && animId !== null) {
+            cancelAnimationFrame(animId);
+            animId = null;
+          }
+        },
+        { rootMargin: '150px 0px' }
+      );
+      observer.observe(container);
+    }
 
     render();
 
     return () => {
-      cancelAnimationFrame(animId);
+      if (observer) observer.disconnect();
+      if (animId !== null) cancelAnimationFrame(animId);
       window.removeEventListener('resize', handleResize);
     };
   }, []);

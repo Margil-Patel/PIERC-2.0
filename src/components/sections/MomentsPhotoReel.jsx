@@ -84,6 +84,7 @@ export default function MomentsPhotoReel() {
   const animationFrameRef = useRef(null);
   const positionRef = useRef(0);
   const lastTimeRef = useRef(null);
+  const isInViewportRef = useRef(false);
   
   // Scroll velocity boosting state
   const lastScrollYRef = useRef(0);
@@ -97,33 +98,88 @@ export default function MomentsPhotoReel() {
     typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
   );
 
-  // 1. Intersection Observer for Entry Animation
+  // 1. Intersection Observer & Continuous Infinite Animation Loop (pauses completely when off-screen)
   useEffect(() => {
+    const startLoop = () => {
+      if (isReducedMotion.current || animationFrameRef.current !== null || !isInViewportRef.current) {
+        return;
+      }
+      lastTimeRef.current = null;
+      const animate = (timestamp) => {
+        if (!isInViewportRef.current) {
+          animationFrameRef.current = null;
+          return;
+        }
+        if (!lastTimeRef.current) lastTimeRef.current = timestamp;
+        const deltaTime = Math.min(0.05, (timestamp - lastTimeRef.current) / 1000);
+        lastTimeRef.current = timestamp;
+
+        if (trackRef.current) {
+          const trackWidth = trackRef.current.scrollWidth / 2;
+
+          if (trackWidth > 0) {
+            const baseSpeed = 32;
+            scrollBoostRef.current *= 0.92;
+            const currentSpeed = isHovered ? 0 : baseSpeed * (1 + scrollBoostRef.current);
+
+            positionRef.current -= currentSpeed * deltaTime;
+            if (Math.abs(positionRef.current) >= trackWidth) {
+              positionRef.current += trackWidth;
+            }
+
+            trackRef.current.style.transform = `translate3d(${positionRef.current}px, 0, 0)`;
+          }
+        }
+
+        animationFrameRef.current = requestAnimationFrame(animate);
+      };
+
+      animationFrameRef.current = requestAnimationFrame(animate);
+    };
+
+    const stopLoop = () => {
+      if (animationFrameRef.current !== null) {
+        cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
+      }
+    };
+
     const observer = new IntersectionObserver(
       ([entry]) => {
+        isInViewportRef.current = entry.isIntersecting;
         if (entry.isIntersecting) {
           setIsVisible(true);
+          startLoop();
+        } else {
+          stopLoop();
         }
       },
-      { threshold: 0.15 }
+      { rootMargin: '150px 0px', threshold: 0.05 }
     );
 
     if (sectionRef.current) {
       observer.observe(sectionRef.current);
     }
 
-    return () => observer.disconnect();
-  }, []);
+    if (isInViewportRef.current) {
+      startLoop();
+    }
 
-  // 2. Scroll Velocity Coupling
+    return () => {
+      observer.disconnect();
+      stopLoop();
+    };
+  }, [isHovered]);
+
+  // 2. Scroll Velocity Coupling (only active while reel is in viewport)
   useEffect(() => {
     let scrollTimeout;
     const handleScroll = () => {
+      if (!isInViewportRef.current) return;
       const currentY = window.scrollY;
       const deltaY = Math.abs(currentY - lastScrollYRef.current);
       lastScrollYRef.current = currentY;
 
-      // Add temporary speed boost based on scroll velocity (max 1.8x boost)
       scrollBoostRef.current = Math.min(1.8, scrollBoostRef.current + deltaY * 0.015);
 
       clearTimeout(scrollTimeout);
@@ -138,49 +194,6 @@ export default function MomentsPhotoReel() {
       clearTimeout(scrollTimeout);
     };
   }, []);
-
-  // 3. Continuous Infinite Animation Loop (Right -> Left)
-  useEffect(() => {
-    if (isReducedMotion.current) return;
-
-    const animate = (timestamp) => {
-      if (!lastTimeRef.current) lastTimeRef.current = timestamp;
-      const deltaTime = (timestamp - lastTimeRef.current) / 1000; // in seconds
-      lastTimeRef.current = timestamp;
-
-      if (trackRef.current) {
-        const trackWidth = trackRef.current.scrollWidth / 2; // Width of single sequence
-
-        if (trackWidth > 0) {
-          // Base speed ~ 32px / sec
-          const baseSpeed = 32;
-          
-          // Gradually decay scroll boost towards 0
-          scrollBoostRef.current *= 0.92;
-          const currentSpeed = isHovered ? 0 : baseSpeed * (1 + scrollBoostRef.current);
-
-          positionRef.current -= currentSpeed * deltaTime;
-
-          // Infinite Seamless Loop Reset
-          if (Math.abs(positionRef.current) >= trackWidth) {
-            positionRef.current += trackWidth;
-          }
-
-          trackRef.current.style.transform = `translate3d(${positionRef.current}px, 0, 0)`;
-        }
-      }
-
-      animationFrameRef.current = requestAnimationFrame(animate);
-    };
-
-    animationFrameRef.current = requestAnimationFrame(animate);
-
-    return () => {
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
-    };
-  }, [isHovered]);
 
   // Lightbox handlers
   const openLightbox = (index) => {
