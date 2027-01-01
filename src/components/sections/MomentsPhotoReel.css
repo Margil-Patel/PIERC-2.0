@@ -102,6 +102,8 @@
   position: relative;
   width: 100%;
   overflow: hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-y;
   padding-top: 1rem;
   padding-bottom: 1rem;
 }
@@ -272,7 +274,7 @@
   padding: 1.5rem;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .pierc-lightbox.pierc-lightbox--open {
@@ -289,12 +291,6 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transform: scale(0.95);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.pierc-lightbox--open .pierc-lightbox__content {
-  transform: scale(1);
 }
 
 .pierc-lightbox__img-wrapper {
@@ -305,6 +301,8 @@
   overflow: hidden;
   box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.9), 0 0 1px 1px rgba(255, 255, 255, 0.1);
   background-color: #0f172a;
+  transform-origin: center center;
+  will-change: transform, opacity;
 }
 
 .pierc-lightbox__img {
@@ -314,9 +312,34 @@
   display: block;
 }
 
+.pierc-lightbox__img--swap {
+  animation: piercLightboxPhotoSwap 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes piercLightboxPhotoSwap {
+  from {
+    opacity: 0.35;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 .pierc-lightbox__info {
   margin-top: 1rem;
   text-align: center;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.pierc-lightbox--open .pierc-lightbox__info {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
 }
 
 .pierc-lightbox__title {
@@ -349,7 +372,15 @@
   cursor: pointer;
   z-index: 10;
   backdrop-filter: blur(8px);
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  opacity: 0;
+  transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.pierc-lightbox--open .pierc-lightbox__btn {
+  opacity: 1;
+  transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.12s, background-color 0.2s ease,
+    border-color 0.2s ease, transform 0.2s ease;
 }
 
 .pierc-lightbox__btn:hover {
@@ -390,7 +421,14 @@
   justify-content: center;
   cursor: pointer;
   backdrop-filter: blur(8px);
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  opacity: 0;
+  transition: opacity 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.pierc-lightbox--open .pierc-lightbox__close {
+  opacity: 1;
+  transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.12s, background-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .pierc-lightbox__close:hover {
@@ -407,6 +445,15 @@
     opacity: 1 !important;
     filter: none !important;
     transform: none !important;
+  }
+  .pierc-lightbox,
+  .pierc-lightbox__info,
+  .pierc-lightbox__btn,
+  .pierc-lightbox__close {
+    transition: none !important;
+  }
+  .pierc-lightbox__img--swap {
+    animation: none !important;
   }
   .pierc-photo-reel__viewport {
     overflow-x: auto;

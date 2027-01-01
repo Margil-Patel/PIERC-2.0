@@ -67,6 +67,11 @@ export default function HomePage({
         <PillarsSection onOpenIncubationModal={onOpenIncubationModal} />
       </SpatialScene>
 
+      {/* 4.5 Moments Photo Reel */}
+      <SpatialScene id="scene-moments-reel" index={4.5}>
+        <MomentsPhotoReel />
+      </SpatialScene>
+
       {/* 5. Flagship Programs Suite */}
       <SpatialScene id="scene-programs" index={5}>
         <ProgramsSection onOpenIncubationModal={onOpenIncubationModal} />
@@ -95,11 +100,6 @@ export default function HomePage({
       {/* 9. Institutional Leadership */}
       <SpatialScene id="scene-leadership" index={9}>
         <LeadershipSection onOpenMentorModal={onOpenMentorModal} />
-      </SpatialScene>
-
-      {/* 9.5 Moments Photo Reel */}
-      <SpatialScene id="scene-moments-reel" index={9.5}>
-        <MomentsPhotoReel />
       </SpatialScene>
       </Spatial3DContainer>
 

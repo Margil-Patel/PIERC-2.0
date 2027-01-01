@@ -21,6 +21,7 @@ export function Spatial3DContainer({ children, perspective = 1400 }) {
   const [activeSceneIndex, setActiveSceneIndex] = useState(0);
 
   const scenesRef = useRef([]);
+  const observerRef = useRef(null);
   const targetScrollRef = useRef(0);
   const currentScrollRef = useRef(0);
   const rafIdRef = useRef(null);
@@ -57,7 +58,7 @@ export function Spatial3DContainer({ children, perspective = 1400 }) {
 
   const applyFrameRef = useRef(null);
 
-  // On-demand Smooth Scroll Loop: runs only while scroll lerp is settling
+  // On-demand Smooth Scroll Loop + 3-Section Active Window (prev, current, next)
   useEffect(() => {
     const runFrame = () => {
       const lerpFactor = isMobileRef.current || isReducedRef.current ? 0.28 : 0.16;
@@ -75,7 +76,7 @@ export function Spatial3DContainer({ children, perspective = 1400 }) {
       const mobile = isMobileRef.current;
       const reduced = isReducedRef.current;
 
-      // Update background parallax layers directly on DOM (zero React re-renders)
+      // Update background parallax layers directly on DOM
       if (!reduced) {
         if (bgLayer1Ref.current) {
           bgLayer1Ref.current.style.transform = `translate3d(0, ${(-scrollVal * 0.05).toFixed(1)}px, -600px) scale(1.4)`;
@@ -91,23 +92,37 @@ export function Spatial3DContainer({ children, perspective = 1400 }) {
         }
       }
 
-      // Batch-read all scene rects before writing transforms (avoids layout thrashing)
       const scenes = scenesRef.current;
       if (scenes.length > 0) {
-        const rects = scenes.map((s) => (s.node ? s.node.getBoundingClientRect() : null));
-        const center = scrollVal + vh / 2;
-        let closestIdx = 0;
+        const hasIO = Boolean(observerRef.current);
+
+        // 1. Batch-read getBoundingClientRect() ONLY for scenes near the viewport
+        const measuredRects = new Array(scenes.length).fill(null);
+        for (let i = 0; i < scenes.length; i++) {
+          const s = scenes[i];
+          if (s.node && (!hasIO || s.isNear)) {
+            measuredRects[i] = s.node.getBoundingClientRect();
+          }
+        }
+
+        // 2. Identify the currently displayed section among measured candidates
+        const viewportCenter = vh / 2;
+        let closestIdx = activeSceneIdxRef.current;
         let minDistance = Infinity;
 
         for (let i = 0; i < scenes.length; i++) {
-          const rect = rects[i];
+          const rect = measuredRects[i];
           if (!rect) continue;
-          const sceneCenter = rect.top + scrollVal + rect.height / 2;
-          const dist = Math.abs(center - sceneCenter);
+          const sceneCenter = rect.top + rect.height / 2;
+          const dist = Math.abs(viewportCenter - sceneCenter);
           if (dist < minDistance) {
             minDistance = dist;
             closestIdx = i;
           }
+        }
+
+        if (closestIdx >= scenes.length) {
+          closestIdx = Math.max(0, scenes.length - 1);
         }
 
         if (closestIdx !== activeSceneIdxRef.current) {
@@ -115,10 +130,20 @@ export function Spatial3DContainer({ children, perspective = 1400 }) {
           setActiveSceneIndex(closestIdx);
         }
 
+        // 3. Only animate the 3-section window: [prev, current, next]
+        // (plus any visible scene on ultra-tall viewports so nothing on-screen stays frozen)
         for (let i = 0; i < scenes.length; i++) {
-          const rect = rects[i];
-          if (rect && scenes[i].onUpdate) {
-            scenes[i].onUpdate(rect, vh, mobile, reduced);
+          const s = scenes[i];
+          const rect = measuredRects[i];
+          const inThreeSectionWindow = Math.abs(i - closestIdx) <= 1;
+          const actuallyOnScreen = rect ? rect.bottom > 0 && rect.top < vh : false;
+
+          if ((inThreeSectionWindow || actuallyOnScreen) && rect && s.onUpdate) {
+            s.isSleeping = false;
+            s.onUpdate(rect, vh, mobile, reduced);
+          } else if (!s.isSleeping && s.onSleep) {
+            s.isSleeping = true;
+            s.onSleep();
           }
         }
       }
@@ -135,6 +160,31 @@ export function Spatial3DContainer({ children, perspective = 1400 }) {
         rafIdRef.current = requestAnimationFrame(runFrame);
       }
     };
+
+    // Observe scenes within ~40% viewport margin so distant sections incur zero rect reads
+    if ('IntersectionObserver' in window) {
+      observerRef.current = new IntersectionObserver(
+        (entries) => {
+          let changed = false;
+          for (let i = 0; i < entries.length; i++) {
+            const entry = entries[i];
+            const scene = scenesRef.current.find((s) => s.node === entry.target);
+            if (scene && scene.isNear !== entry.isIntersecting) {
+              scene.isNear = entry.isIntersecting;
+              changed = true;
+            }
+          }
+          if (changed && applyFrameRef.current) {
+            applyFrameRef.current();
+          }
+        },
+        { root: null, rootMargin: '40% 0px' }
+      );
+
+      scenesRef.current.forEach((s) => {
+        if (s.node) observerRef.current.observe(s.node);
+      });
+    }
 
     const handleScroll = () => {
       targetScrollRef.current = window.scrollY || window.pageYOffset || 0;
@@ -154,6 +204,10 @@ export function Spatial3DContainer({ children, perspective = 1400 }) {
     return () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+        observerRef.current = null;
+      }
       if (rafIdRef.current !== null) {
         cancelAnimationFrame(rafIdRef.current);
         rafIdRef.current = null;
@@ -161,14 +215,37 @@ export function Spatial3DContainer({ children, perspective = 1400 }) {
     };
   }, []);
 
-  const registerScene = useCallback((id, node, onUpdate) => {
+  const registerScene = useCallback((id, index, node, onUpdate, onSleep) => {
     if (!node) return;
     const existing = scenesRef.current.find((s) => s.id === id);
     if (existing) {
+      if (existing.node && existing.node !== node && observerRef.current) {
+        observerRef.current.unobserve(existing.node);
+      }
+      existing.index = index;
       existing.node = node;
       existing.onUpdate = onUpdate;
+      existing.onSleep = onSleep;
     } else {
-      scenesRef.current.push({ id, node, onUpdate });
+      const rect = node.getBoundingClientRect();
+      const vh = vhRef.current || window.innerHeight || 800;
+      const isInitiallyNear = rect.bottom >= -vh * 0.4 && rect.top <= vh * 1.4;
+      scenesRef.current.push({
+        id,
+        index,
+        node,
+        onUpdate,
+        onSleep,
+        isNear: !observerRef.current || isInitiallyNear,
+        isSleeping: false,
+      });
+    }
+
+    // Keep scenes ordered top-to-bottom by index so [prev, current, next] is exact
+    scenesRef.current.sort((a, b) => a.index - b.index);
+
+    if (observerRef.current) {
+      observerRef.current.observe(node);
     }
     if (applyFrameRef.current) {
       applyFrameRef.current();
@@ -176,6 +253,10 @@ export function Spatial3DContainer({ children, perspective = 1400 }) {
   }, []);
 
   const unregisterScene = useCallback((id) => {
+    const target = scenesRef.current.find((s) => s.id === id);
+    if (target?.node && observerRef.current) {
+      observerRef.current.unobserve(target.node);
+    }
     scenesRef.current = scenesRef.current.filter((s) => s.id !== id);
   }, []);
 
@@ -253,7 +334,7 @@ export function Spatial3DContainer({ children, perspective = 1400 }) {
               <div className="absolute top-[80%] right-[25%] w-2 h-2 rounded-full bg-rose-500" />
             </div>
 
-            {/* LAYER 4: Soft Decorative Glow Orbs (pure radial gradients avoid expensive runtime blur filters) */}
+            {/* LAYER 4: Soft Decorative Glow Orbs */}
             <div
               ref={bgLayer4Ref}
               className="absolute inset-0"

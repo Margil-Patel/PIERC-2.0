@@ -12,20 +12,27 @@ export function SpatialScene({ id, children, className = '', index = 0 }) {
 
     const sceneId = id || `scene-${index}`;
 
-    const onUpdate = (rect, vh, mobile, reduced) => {
+    const onSleep = () => {
       if (!containerRef.current) return;
       const el = containerRef.current;
+      el.style.transform = 'none';
+      el.style.opacity = '1';
+      el.style.pointerEvents = 'auto';
+      el.style.zIndex = '10';
+      el.style.willChange = 'auto';
+      if (highlightRef.current) {
+        highlightRef.current.style.opacity = '0';
+      }
+    };
 
+    const onUpdate = (rect, vh, mobile, reduced) => {
+      if (!containerRef.current) return;
       if (reduced) {
-        el.style.transform = 'none';
-        el.style.opacity = '1';
-        el.style.pointerEvents = 'auto';
-        el.style.zIndex = '10';
-        el.style.willChange = 'auto';
-        if (highlightRef.current) highlightRef.current.style.opacity = '0';
+        onSleep();
         return;
       }
 
+      const el = containerRef.current;
       const top = rect.top;
       const bottom = rect.bottom;
 
@@ -98,7 +105,7 @@ export function SpatialScene({ id, children, className = '', index = 0 }) {
       }
     };
 
-    registerScene(sceneId, node, onUpdate);
+    registerScene(sceneId, index, node, onUpdate, onSleep);
     return () => {
       unregisterScene(sceneId);
     };
