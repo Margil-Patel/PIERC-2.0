@@ -37,6 +37,7 @@ export default function LinkedInSection() {
         seen.add(key);
         merged.push(item);
       }
+      merged.sort((a, b) => (b._timestampMs || 0) - (a._timestampMs || 0));
       setPosts(merged.slice(0, MAX_POSTS));
       if (!silent) {
         setCurrentPage(0);

@@ -74,12 +74,13 @@ export default function LinkedInSyncPanel({ onNotify }) {
         throw new Error(json.error || 'Failed to import post from LinkedIn URL.');
       }
 
-      if (json.persisted === 'client-only' && json.imported) {
+      if (json.persisted === 'client-only' && Array.isArray(json.posts)) {
         const existingPinned = Array.isArray(siteData.customAnnouncements) ? siteData.customAnnouncements : [];
+        const newPosts = json.posts.slice(0, json.importedCount || 1);
         const deduped = [
-          json.imported,
+          ...newPosts,
           ...existingPinned.filter(
-            (p) => p.id !== json.imported.id && p.postUrl !== json.imported.postUrl
+            (p) => !newPosts.some((n) => n.id === p.id || n.postUrl === p.postUrl)
           ),
         ];
         await updateSection('customAnnouncements', deduped);
@@ -93,7 +94,12 @@ export default function LinkedInSyncPanel({ onNotify }) {
         posts: Array.isArray(json.posts) ? json.posts : statusInfo.posts,
       });
       setPostUrlInput('');
-      onNotify?.('Fetched post from LinkedIn and placed it at #1 in the Latest 6!');
+      const count = json.importedCount || 1;
+      onNotify?.(
+        `Fetched ${count} post${count > 1 ? 's' : ''} from LinkedIn and updated Latest 6!${
+          json.failedCount ? ` (${json.failedCount} skipped)` : ''
+        }`
+      );
     } catch (err) {
       setErrorMsg(err.message || 'Unable to import LinkedIn post.');
     } finally {
@@ -179,26 +185,26 @@ export default function LinkedInSyncPanel({ onNotify }) {
         </div>
       )}
 
-      {/* Import Single Post from LinkedIn URL */}
+      {/* Import 1–6 Posts from LinkedIn URLs */}
       <form onSubmit={handleImportPostUrl} className="space-y-2">
         <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-          Import Latest Post by LinkedIn Post URL (No API Key Needed)
+          Import Latest 1–6 Posts by LinkedIn Post URLs (One per line, No API Key Needed)
         </label>
-        <div className="flex flex-col sm:flex-row gap-2.5">
-          <input
-            type="url"
+        <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-end">
+          <textarea
+            rows={2}
             required
             value={postUrlInput}
             onChange={(e) => setPostUrlInput(e.target.value)}
-            placeholder="https://www.linkedin.com/posts/pierc-parul-university_..."
-            className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white"
+            placeholder="Paste 1 to 6 LinkedIn post URLs (one per line):&#10;https://www.linkedin.com/posts/pierc-parul-university_..."
+            className="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white"
           />
           <button
             type="submit"
             disabled={busy}
             className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider shrink-0 transition-colors"
           >
-            {busy ? 'Fetching...' : 'Fetch & Add Post'}
+            {busy ? 'Fetching...' : 'Fetch & Update Posts'}
           </button>
         </div>
       </form>

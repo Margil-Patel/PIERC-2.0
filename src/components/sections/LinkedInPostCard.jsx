@@ -7,13 +7,20 @@ export default function LinkedInPostCard({ post, index = 0 }) {
 
   const hasImage = post?.imageUrl && !imageError;
   const avatarSrc = avatarError ? '/images/pierc-logo.jpg' : (post?.authorAvatar || '/images/pierc-logo.jpg');
+  const targetUrl = post?.postUrl || 'https://www.linkedin.com/company/pierc-parul-university/';
 
   return (
-    <ParallaxCard
-      index={index}
-      className="p-5 sm:p-6 rounded-2xl bg-surface-card border border-hairline-light shadow-2xs hover:border-primary/40 transition-all duration-300 flex flex-col justify-between group h-full cursor-pointer select-none overflow-hidden"
-      onClick={() => window.open(post.postUrl, '_blank', 'noopener,noreferrer')}
+    <a
+      href={targetUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Open PIERC LinkedIn post: ${(post?.text || 'Update').slice(0, 80)}`}
+      className="block h-full rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
+      <ParallaxCard
+        index={index}
+        className="p-5 sm:p-6 rounded-2xl bg-surface-card border border-hairline-light shadow-2xs hover:border-primary/40 transition-all duration-300 flex flex-col justify-between group h-full cursor-pointer select-none overflow-hidden"
+      >
       <div className="space-y-4">
         {/* 1. LinkedIn Post Image Container */}
         <div className="relative w-full h-48 sm:h-52 rounded-xl overflow-hidden bg-surface-container border border-hairline-light/60 shrink-0">
@@ -103,6 +110,7 @@ export default function LinkedInPostCard({ post, index = 0 }) {
           →
         </span>
       </div>
-    </ParallaxCard>
+      </ParallaxCard>
+    </a>
   );
 }

@@ -3,6 +3,7 @@ import {
   fetchLinkedInPostByUrl,
   fetchLiveLinkedInPosts,
   mergeImportedPostIntoStore,
+  mergeMultipleImportedPostsIntoStore,
   writeSyncedPostsFiles,
 } from '../lib/linkedinFeed.js';
 import { verifySessionToken } from '../lib/adminAuth.js';
@@ -37,15 +38,40 @@ export default async function handler(req, res) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
 
     try {
-      if (body.action === 'import-url' && body.postUrl) {
-        const fetched = await fetchLinkedInPostByUrl(body.postUrl);
-        const { imported, payload, persisted } = mergeImportedPostIntoStore(fetched, 'linkedin-post-import');
+      if (body.action === 'import-url' && (body.postUrl || Array.isArray(body.postUrls))) {
+        const rawList = Array.isArray(body.postUrls)
+          ? body.postUrls
+          : String(body.postUrl || '')
+              .split(/[\n,]+/)
+              .map((u) => u.trim())
+              .filter(Boolean);
+
+        if (!rawList.length) {
+          return res.status(400).json({ error: 'Provide at least one LinkedIn post URL.' });
+        }
+
+        const settled = await Promise.allSettled(rawList.slice(0, 6).map((u) => fetchLinkedInPostByUrl(u)));
+        const succeeded = settled.filter((r) => r.status === 'fulfilled' && r.value).map((r) => r.value);
+        const failed = settled.filter((r) => r.status === 'rejected').map((r) => r.reason?.message || 'Fetch failed');
+
+        if (!succeeded.length) {
+          return res.status(400).json({ error: failed[0] || 'Failed to extract post content from those URLs.' });
+        }
+
+        const result =
+          succeeded.length === 1
+            ? mergeImportedPostIntoStore(succeeded[0], 'linkedin-post-import')
+            : mergeMultipleImportedPostsIntoStore(succeeded, 'linkedin-post-import');
+
         return res.status(200).json({
           ok: true,
           live: true,
-          persisted,
-          imported,
-          ...payload,
+          persisted: result.persisted,
+          imported: result.imported,
+          importedCount: succeeded.length,
+          failedCount: failed.length,
+          warnings: failed,
+          ...result.payload,
         });
       }
 
