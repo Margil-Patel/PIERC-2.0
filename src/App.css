@@ -155,7 +155,8 @@ a {
   height: 46px;
   border-radius: 50%;
   border: 1px solid #e2e8f0;
-  background: #f8fafc;
+  background: #ffffff;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;

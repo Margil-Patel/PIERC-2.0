@@ -8,6 +8,7 @@
     "build": "vite build",
     "sync-data": "node scripts/syncPiercData.js",
     "sync-linkedin": "node scripts/syncLinkedInPosts.js",
+    "sync-instagram": "node scripts/syncInstagramPosts.js",
     "lint": "oxlint",
     "preview": "vite preview"
   },

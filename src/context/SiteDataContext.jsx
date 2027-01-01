@@ -48,6 +48,8 @@ export function createDefaultSiteData() {
     about: structuredClone(DEFAULT_ABOUT_DATA),
     linkedinFeedUrl: '',
     customAnnouncements: [],
+    instagramFeedUrl: '',
+    customInstagramPosts: [],
   };
 }
 
@@ -70,6 +72,13 @@ function mergeWithDefaults(candidate) {
     customAnnouncements: Array.isArray(candidate.customAnnouncements)
       ? candidate.customAnnouncements
       : defaults.customAnnouncements,
+    instagramFeedUrl:
+      candidate.instagramFeedUrl && String(candidate.instagramFeedUrl).trim()
+        ? String(candidate.instagramFeedUrl).trim()
+        : defaults.instagramFeedUrl,
+    customInstagramPosts: Array.isArray(candidate.customInstagramPosts)
+      ? candidate.customInstagramPosts
+      : defaults.customInstagramPosts,
   };
 }
 

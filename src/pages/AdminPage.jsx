@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useSiteData } from '../context/SiteDataContext';
 import ApplicationsPanel from '../components/admin/ApplicationsPanel';
 import LinkedInSyncPanel from '../components/admin/LinkedInSyncPanel';
+import InstagramSyncPanel from '../components/admin/InstagramSyncPanel';
 
 const SECTION_CONFIGS = [
   {
@@ -302,6 +303,7 @@ const SECTION_CONFIGS = [
       authorAvatar: '/images/pierc-logo.jpg',
       text: '',
       imageUrl: '',
+      videoUrl: '',
       publishedAt: new Date().toISOString(),
       postUrl: 'https://www.linkedin.com/company/pierc-parul-university/',
       likes: 0,
@@ -311,7 +313,38 @@ const SECTION_CONFIGS = [
       { name: 'authorName', label: 'Author Name', type: 'text' },
       { name: 'text', label: 'Post Content *', type: 'textarea', required: true },
       { name: 'imageUrl', label: 'Post Image URL (optional)', type: 'text' },
+      { name: 'videoUrl', label: 'Post Video URL (MP4, optional)', type: 'text' },
       { name: 'postUrl', label: 'LinkedIn Post Link', type: 'text' },
+      { name: 'publishedAt', label: 'Publish Date (ISO or readable)', type: 'text' },
+    ],
+  },
+  {
+    key: 'customInstagramPosts',
+    label: 'Instagram / Reels',
+    icon: 'photo_camera',
+    kind: 'list',
+    singular: 'Pinned Instagram Post',
+    description: 'Pin custom @pierc_pu Instagram posts or Reels ahead of the synced 6-post feed.',
+    getTitle: (item) => (item.text || '').slice(0, 68) + ((item.text || '').length > 68 ? '…' : ''),
+    getSubtitle: (item) => `${item.authorName || '@pierc_pu'} • ${item.publishedAt || 'Just now'}`,
+    defaults: () => ({
+      id: `ig-custom-${Date.now()}`,
+      authorName: '@pierc_pu',
+      authorAvatar: '/images/pierc-logo.jpg',
+      text: '',
+      imageUrl: '',
+      videoUrl: '',
+      publishedAt: new Date().toISOString(),
+      postUrl: 'https://www.instagram.com/pierc_pu/',
+      likes: 0,
+      comments: 0,
+    }),
+    fields: [
+      { name: 'authorName', label: 'Handle', type: 'text' },
+      { name: 'text', label: 'Caption *', type: 'textarea', required: true },
+      { name: 'imageUrl', label: 'Image / Poster URL (optional)', type: 'text' },
+      { name: 'videoUrl', label: 'Reel Video URL (MP4, optional)', type: 'text' },
+      { name: 'postUrl', label: 'Instagram Post Link', type: 'text' },
       { name: 'publishedAt', label: 'Publish Date (ISO or readable)', type: 'text' },
     ],
   },
@@ -976,6 +1009,9 @@ export default function AdminPage() {
             <div className="space-y-4">
               {activeConfig.key === 'customAnnouncements' && (
                 <LinkedInSyncPanel onNotify={showToast} />
+              )}
+              {activeConfig.key === 'customInstagramPosts' && (
+                <InstagramSyncPanel onNotify={showToast} />
               )}
 
               {editingIndex === 'new' && (

@@ -15,6 +15,7 @@ import StartupsShowcaseSection from '../components/sections/StartupsShowcaseSect
 import RegionalStudiosSection from '../components/sections/RegionalStudiosSection';
 import LeadershipSection from '../components/sections/LeadershipSection';
 import LinkedInSection from '../components/sections/LinkedInSection';
+import InstagramSection from '../components/sections/InstagramSection';
 import CtaSection from '../components/sections/CtaSection';
 
 export default function HomePage({
@@ -48,6 +49,16 @@ export default function HomePage({
       {/* 3.5 About PIERC (from pierc.org) */}
       <SpatialScene id="scene-about" index={3.5}>
         <AboutSection />
+      </SpatialScene>
+
+      {/* 3.7 Latest Updates from LinkedIn */}
+      <SpatialScene id="scene-linkedin" index={3.7}>
+        <LinkedInSection />
+      </SpatialScene>
+
+      {/* 3.8 Latest on Instagram */}
+      <SpatialScene id="scene-instagram" index={3.8}>
+        <InstagramSection />
       </SpatialScene>
 
       {/* 4. Ecosystem Pillars */}
@@ -88,11 +99,6 @@ export default function HomePage({
       {/* 9.5 Moments Photo Reel */}
       <SpatialScene id="scene-moments-reel" index={9.5}>
         <MomentsPhotoReel />
-      </SpatialScene>
-
-      {/* 9.7 Latest Updates from LinkedIn */}
-      <SpatialScene id="scene-linkedin" index={9.7}>
-        <LinkedInSection />
       </SpatialScene>
 
       {/* 10. Call to Action */}

@@ -1,0 +1,42 @@
+name: Sync PIERC Instagram Posts
+
+on:
+  schedule:
+    # Run every 30 minutes to pull the latest 6 non-pinned posts from @pierc_pu
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-instagram:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Sync latest 6 PIERC Instagram posts
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_IG_USER_ID: ${{ secrets.INSTAGRAM_IG_USER_ID }}
+          INSTAGRAM_FEED_URL: ${{ secrets.INSTAGRAM_FEED_URL }}
+        run: node scripts/syncInstagramPosts.js
+
+      - name: Commit and push updated Instagram posts
+        run: |
+          if [ -n "$(git status --porcelain public/data/instagram-posts.json src/data/piercInstagramPosts.json public/media/instagram)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/data/instagram-posts.json src/data/piercInstagramPosts.json public/media/instagram
+            git commit -m "chore(sync): update latest 6 PIERC Instagram posts"
+            git push
+          else
+            echo "No new Instagram posts to commit."
+          fi

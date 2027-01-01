@@ -85,8 +85,12 @@ export default function Header({ onOpenIncubationModal }) {
           onClick={() => setMobileOpen(false)}
           className="brand hover:opacity-90 transition-opacity shrink-0"
         >
-          <div className="brand-mark">
-            P
+          <div className="brand-mark overflow-hidden bg-white p-0.5">
+            <img
+              src="/images/pierc-logo.jpg"
+              alt="PIERC Official Logo"
+              className="w-full h-full object-contain rounded-full"
+            />
           </div>
           <div className="brand-text">
             <div className="brand-name">
@@ -190,8 +194,12 @@ export default function Header({ onOpenIncubationModal }) {
               {/* Header inside drawer */}
               <div className="flex items-center justify-between pb-3 mb-2 border-b border-white/10">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-400 font-extrabold text-sm flex items-center justify-center">
-                    P
+                  <div className="w-8 h-8 rounded-full bg-white border border-rose-500/40 overflow-hidden flex items-center justify-center p-0.5 shrink-0">
+                    <img
+                      src="/images/pierc-logo.jpg"
+                      alt="PIERC Official Logo"
+                      className="w-full h-full object-contain rounded-full"
+                    />
                   </div>
                   <div>
                     <span className="font-bold text-white text-sm block leading-none">PIERC Navigation</span>

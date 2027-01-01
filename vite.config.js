@@ -5,6 +5,7 @@ import adminContentHandler from './api/admin-content.js';
 import applicationsHandler from './api/applications.js';
 import linkedinPostsHandler from './api/linkedin-posts.js';
 import linkedinWebhookHandler from './api/linkedin-webhook.js';
+import instagramPostsHandler from './api/instagram-posts.js';
 
 function readJsonBody(req) {
   return new Promise((resolve) => {
@@ -68,6 +69,12 @@ function localAdminApiPlugin() {
       server.middlewares.use('/api/linkedin-webhook', async (req, res) => {
         req.body = req.method === 'POST' ? await readJsonBody(req) : {};
         return linkedinWebhookHandler(req, adaptResponse(res));
+      });
+      server.middlewares.use('/api/instagram-posts', async (req, res) => {
+        const url = new URL(req.url || '/', 'http://localhost');
+        req.query = Object.fromEntries(url.searchParams.entries());
+        req.body = req.method === 'POST' ? await readJsonBody(req) : {};
+        return instagramPostsHandler(req, adaptResponse(res));
       });
     },
   };
